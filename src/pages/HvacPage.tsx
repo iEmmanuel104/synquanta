@@ -28,7 +28,7 @@ import type { FaqItem } from '../types';
  * custom domain (e.g. app.synquanta.com) once that is set up, and this constant
  * is the only place that needs to change when it does.
  */
-const SIGNUP_URL = 'https://frontend-production-15ea.up.railway.app/hvac/sign-up';
+const SIGNUP_URL = 'https://app.synquanta.com/hvac/sign-up';
 
 /** PostHog event fired by every primary CTA, tagged with which one was clicked. */
 function trackCta(location: 'hero' | 'how_it_works' | 'pricing' | 'final') {
