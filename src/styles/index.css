@@ -44,6 +44,27 @@
      PortfolioGrid) — Tailwind v4 emitted nothing for those, so they rendered
      square. Registering the token makes the intended 16px radius apply. */
   --radius-sq-2xl: var(--sq-radius-2xl);
+
+  /* ---- Redesign tokens (design/home/design.pen variables) ---- */
+  --color-ink: #1B4332;
+  --color-body: #4A5D52;
+  --color-surface: #F8FAF9;
+  --color-surface-2: #EEF4F0;
+  --color-line: #DCE6DF;
+  --color-night: #10281D;
+  --color-forest: #2D6A4F;
+  --color-sage: #40916C;
+  --color-sage-bright: #52B788;
+  --color-mint: #95D5B2;
+  --color-mint-soft: #B7E4C7;
+  --color-cream: #D8F3DC;
+  --color-muted: #74796E;
+  --color-on-night: #C9D6CE;
+  --color-on-night-2: #9DB3A6;
+  --color-on-night-3: #7F978A;
+  --font-sans: 'Geist', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-accent: 'Instrument Serif', Georgia, serif;
+  --ease-sq: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @layer base {
@@ -52,8 +73,8 @@
   }
 
   body {
-    font-family: var(--sq-font-primary);
-    color: var(--sq-charcoal);
+    font-family: var(--font-sans);
+    color: var(--color-ink);
     background-color: var(--sq-off-white);
     line-height: var(--sq-leading-normal);
     -webkit-font-smoothing: antialiased;
@@ -972,4 +993,37 @@
   .map-halo { animation: none !important; }
   .phone-stage { opacity: 1 !important; transform: none !important; }
   .ps-badge { opacity: 1 !important; animation: none !important; }
+}
+
+/* ---- Redesign motion plumbing ---- */
+html.lenis, html.lenis body { height: auto; }
+html.lenis { scroll-behavior: auto; }
+.lenis.lenis-smooth [data-lenis-prevent] { overscroll-behavior: contain; }
+.lenis.lenis-stopped { overflow: hidden; }
+
+/* Sticky sub-bars follow the header: when it hides on scroll-down they slide
+   up to top 0, and back down when it returns (see Header.tsx). */
+:root { --header-h: 89px; --header-offset: var(--header-h); }
+@media (max-width: 1023px) { :root { --header-h: 69px; } }
+html[data-header='hidden'] { --header-offset: 0px; }
+.sticky-sub { position: sticky; top: var(--header-offset); transition: top 320ms var(--ease-sq); }
+
+/* SplitText line masks */
+.sq-line-mask { overflow: clip; padding-bottom: 0.08em; margin-bottom: -0.08em; }
+
+.font-accent { font-family: var(--font-accent); font-style: italic; font-weight: 400; }
+
+/* Buttons step on hover and press on click (Motion system: micro 150ms). */
+.sq-press { transition: transform 150ms var(--ease-sq), background-color 150ms, color 150ms, border-color 150ms; }
+.sq-press:active { transform: scale(0.97); }
+
+/* Underline that draws on hover (links). */
+.sq-underline { background: linear-gradient(currentColor, currentColor) 0 100% / 0% 1px no-repeat; transition: background-size 300ms var(--ease-sq); }
+.sq-underline:hover, .sq-underline:focus-visible { background-size: 100% 1px; }
+
+/* Footer reveal: on tall desktop viewports the page lifts off a footer that
+   sits fixed underneath. Shorter screens get a normal footer. */
+@media (min-width: 1024px) and (min-height: 860px) {
+  .sq-page { position: relative; z-index: 1; background: var(--color-surface); }
+  .sq-footer-reveal { position: sticky; bottom: 0; z-index: 0; }
 }

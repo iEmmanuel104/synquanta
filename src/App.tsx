@@ -1,7 +1,10 @@
 import { useEffect } from 'react';
 import { LazyMotion, MotionConfig, domAnimation } from 'framer-motion';
 import { Routes, Route, useLocation } from 'react-router-dom';
-import { Header, Footer } from './components/layout';
+import { Header } from './components/site/Header';
+import { Footer } from './components/site/Footer';
+import { SmoothScroll } from './motion/SmoothScroll';
+import { PageTransition } from './motion/PageTransition';
 import { capturePageview } from './lib/posthog';
 import { trackPageView, trackViewContent } from './lib/facebook-pixel';
 import { captureAttribution } from './lib/attribution';
@@ -85,15 +88,28 @@ function Pageviews() {
   return null;
 }
 
+/** Home's hero sits under the transparent header; every other page clears it. */
+function MainContent({ children }: { children: React.ReactNode }) {
+  const { pathname } = useLocation();
+  return (
+    <main id="main-content" className={pathname === '/' ? '' : 'pt-[69px] lg:pt-[89px]'}>
+      {children}
+    </main>
+  );
+}
+
 function App() {
   return (
     <LazyMotion features={domAnimation} strict>
       <MotionConfig reducedMotion="user">
+      <SmoothScroll>
       <div className="min-h-screen">
         <ScrollManager />
         <Pageviews />
+        <PageTransition />
         <Header />
-        <main id="main-content">
+        <div className="sq-page">
+        <MainContent>
           <Routes>
             <Route path="/" element={<HomePage />} />
             <Route path="/services" element={<ServicesPage />} />
@@ -124,9 +140,11 @@ function App() {
             */}
             <Route path="*" element={<NotFoundPage />} />
           </Routes>
-        </main>
+        </MainContent>
+        </div>
         <Footer />
       </div>
+      </SmoothScroll>
       </MotionConfig>
     </LazyMotion>
   );

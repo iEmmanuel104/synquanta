@@ -39,12 +39,15 @@ interface GlobeProps {
   /** Marker set to plot — defaults to the full city list. */
   cities?: GlobeCity[];
   ariaLabel?: string;
+  /** Called once the WebGL globe has been created (used to hide a poster). */
+  onReady?: () => void;
 }
 
 export const Globe = ({
   className,
   cities = GLOBE_CITIES,
   ariaLabel = 'Interactive spinning globe of the places we build for',
+  onReady,
 }: GlobeProps) => {
   const [containerRef, seen] = useInView(0.12);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -113,6 +116,8 @@ export const Globe = ({
         glowColor: SAGE,
         markers: initialMarkers,
       });
+
+      onReady?.();
 
       const ro = new ResizeObserver(() => {
         w = container.offsetWidth || w;
