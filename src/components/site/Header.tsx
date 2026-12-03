@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Link, NavLink as RouterNavLink, useLocation } from 'react-router-dom';
 import { Menu, X } from 'lucide-react';
 import { navLinks } from '../../constants/navigation';
-import { gsap, MQ, prefersReducedMotion } from '../../motion/gsap';
+import { gsap, prefersReducedMotion } from '../../motion/gsap';
 import { useLenis } from '../../motion/SmoothScroll';
 
 const useIso = typeof window !== 'undefined' ? useLayoutEffect : useEffect;
@@ -179,29 +179,62 @@ const MobileMenu = ({
   lenis: ReturnType<typeof useLenis>;
 }) => {
   const ref = useRef<HTMLDivElement>(null);
+  const wasOpen = useRef(false);
 
+  // Open/close animation. No matchMedia revert here: reverting on every toggle
+  // would wipe the inline display before the close tween could run.
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
-    if (open) lenis?.stop();
-    else lenis?.start();
-    const mm = gsap.matchMedia();
-    mm.add({ motion: MQ.motion, reduce: MQ.reduce }, (ctx) => {
-      const { motion } = ctx.conditions as { motion: boolean };
-      if (open) {
-        gsap.set(el, { display: 'flex' });
-        gsap.fromTo(el, { clipPath: motion ? 'inset(0 0 100% 0)' : 'inset(0 0 0% 0)', autoAlpha: motion ? 1 : 0 }, { clipPath: 'inset(0 0 0% 0)', autoAlpha: 1, duration: motion ? 0.45 : 0.15, ease: 'power3.out' });
-        if (motion) gsap.from(el.querySelectorAll('[data-menu-item]'), { yPercent: 60, autoAlpha: 0, stagger: 0.05, delay: 0.12, duration: 0.5 });
-      } else if (gsap.getProperty(el, 'display') !== 'none') {
-        gsap.to(el, { clipPath: motion ? 'inset(0 0 100% 0)' : 'inset(0 0 0% 0)', autoAlpha: motion ? 1 : 0, duration: motion ? 0.35 : 0.15, ease: 'power3.in', onComplete: () => { gsap.set(el, { display: 'none' }); } });
+    const reduce = prefersReducedMotion();
+    gsap.killTweensOf([el, ...el.querySelectorAll('[data-menu-item]')]);
+    if (open) {
+      wasOpen.current = true;
+      lenis?.stop();
+      gsap.set(el, { display: 'flex' });
+      if (reduce) {
+        gsap.fromTo(el, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.15, ease: 'none' });
+      } else {
+        gsap.fromTo(el, { autoAlpha: 1, clipPath: 'inset(0 0 100% 0)' }, { clipPath: 'inset(0 0 0% 0)', duration: 0.45, ease: 'power3.out' });
+        gsap.fromTo(
+          el.querySelectorAll('[data-menu-item]'),
+          { yPercent: 60, opacity: 0 },
+          { yPercent: 0, opacity: 1, stagger: 0.05, delay: 0.12, duration: 0.5 },
+        );
       }
-    });
-    return () => mm.revert();
+      // Move focus into the dialog.
+      el.querySelector<HTMLElement>('a, button')?.focus({ preventScroll: true });
+    } else if (wasOpen.current) {
+      wasOpen.current = false;
+      lenis?.start();
+      const done = () => {
+        gsap.set(el, { display: 'none', clearProps: 'clipPath,opacity,visibility' });
+      };
+      if (reduce) gsap.to(el, { autoAlpha: 0, duration: 0.15, ease: 'none', onComplete: done });
+      else gsap.to(el, { clipPath: 'inset(0 0 100% 0)', duration: 0.35, ease: 'power3.in', onComplete: done });
+      // Return focus to the toggle if it was inside the menu.
+      if (el.contains(document.activeElement)) {
+        document.querySelector<HTMLElement>('button[aria-controls="mobile-menu"]')?.focus({ preventScroll: true });
+      }
+    }
   }, [open, lenis]);
 
+  // Escape closes; Tab stays inside the menu and its toggle button.
   useEffect(() => {
     if (!open) return;
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        onClose();
+        return;
+      }
+      if (e.key !== 'Tab' || !ref.current) return;
+      const toggle = document.querySelector<HTMLElement>('button[aria-controls="mobile-menu"]');
+      const items = [toggle, ...ref.current.querySelectorAll<HTMLElement>('a, button')].filter(Boolean) as HTMLElement[];
+      const i = items.indexOf(document.activeElement as HTMLElement);
+      const next = e.shiftKey ? (i <= 0 ? items.length - 1 : i - 1) : i === -1 || i === items.length - 1 ? 0 : i + 1;
+      e.preventDefault();
+      items[next]?.focus();
+    };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [open, onClose]);

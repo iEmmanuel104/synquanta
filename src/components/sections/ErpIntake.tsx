@@ -201,16 +201,21 @@ export const ErpIntake = ({
   // The page's hero buttons pick a path; follow them without losing answers.
   // `request` changes on every pick, so a repeat pick still applies after the
   // visitor switched tabs by hand (initialMode alone wouldn't change then).
+  // After a successful send the form shows its "sent" card; a fresh pick from
+  // the page brings the form back instead of scrolling to that card again.
   const modeNow = useRef(mode);
   modeNow.current = mode;
+  const statusNow = useRef(status);
+  statusNow.current = status;
   const prevInitial = useRef(initialMode);
   useEffect(() => {
     const changed = prevInitial.current !== initialMode;
     prevInitial.current = initialMode;
-    if (!changed && modeNow.current === initialMode) return;
+    if (!changed && modeNow.current === initialMode && statusNow.current !== 'sent') return;
     setMode((m) => (m === initialMode ? m : initialMode));
     setStep(0);
     setError('');
+    setStatus((s) => (s === 'sending' ? s : 'idle'));
   }, [initialMode, request]);
 
   // Report progress to the page (sticky step bar, "next steps" card). Display only.
