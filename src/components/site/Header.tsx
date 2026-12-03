@@ -78,8 +78,8 @@ export const Header = () => {
               width={178}
               height={43}
               className={[
-                'w-auto transition-[height] duration-300',
-                solid ? 'h-8 lg:h-9' : tall ? 'h-[29px] lg:h-[43px]' : 'h-[29px] lg:h-10',
+                'w-auto shrink-0 transition-[height] duration-300',
+                solid ? 'h-[29px] min-[390px]:h-8 lg:h-9' : tall ? 'h-[29px] lg:h-[43px]' : 'h-[29px] lg:h-10',
               ].join(' ')}
             />
           </Link>
@@ -89,7 +89,9 @@ export const Header = () => {
           <div className="flex items-center gap-2.5">
             <Link
               to="/contact"
-              className="sq-press rounded-full bg-ink px-4 py-2.5 text-base font-medium text-white transition-colors hover:bg-forest lg:px-[22px] lg:py-3"
+              // Never wraps. Narrow phones get a tighter pill; under 340px it steps
+              // aside (the menu opens with the same button).
+              className="sq-press whitespace-nowrap rounded-full bg-ink px-4 py-2.5 text-base font-medium text-white transition-colors hover:bg-forest max-[389px]:px-3.5 max-[389px]:text-[15px] max-[359px]:px-3 max-[359px]:text-sm max-[339px]:hidden lg:px-[22px] lg:py-3"
             >
               Request a quote
             </Link>
