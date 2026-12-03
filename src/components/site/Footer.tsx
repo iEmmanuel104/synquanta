@@ -122,7 +122,7 @@ export const Footer = () => {
                   ))}
                 </div>
                 <div className="hidden flex-col gap-3 lg:flex">
-                  <p className="text-sm text-mint" aria-hidden="true">&nbsp;</p>
+                  <p className="text-sm leading-[1.2] text-mint" aria-hidden="true">&nbsp;</p>
                   {PAGES_B.map((l) => (
                     <Link key={l.to} to={l.to} className={linkCls}>
                       {l.label}
