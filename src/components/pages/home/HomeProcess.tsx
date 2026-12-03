@@ -46,13 +46,16 @@ export const HomeProcess = ({ curtain }: { curtain: RefObject<HTMLElement> }) =>
         const cards = gsap.utils.toArray<HTMLElement>('[data-process-card]', tr);
 
         const dist = () => Math.max(0, tr.scrollWidth - head.current!.offsetWidth);
+        // Timeline proportions are fixed at setup; the scroll lengths below are
+        // functions, so a resize re-measures them on ScrollTrigger refresh.
         const vh = window.innerHeight;
         const slideLen = Math.max(dist(), 400) * 1.6;
+        const scrollLen = () => Math.max(dist(), 400) * 1.6 + window.innerHeight;
 
         gsap.set(vp, { overflow: 'visible' });
         gsap.set(thread, { autoAlpha: 1, scaleX: 0, transformOrigin: 'left center' });
         gsap.set(threadDot, { autoAlpha: 0, scale: 0 });
-        if (curtain.current) gsap.set(curtain.current, { marginTop: -vh });
+        if (curtain.current) gsap.set(curtain.current, { marginTop: '-100vh' });
 
         const tl = gsap.timeline({
           defaults: { ease: 'none' },
@@ -60,7 +63,7 @@ export const HomeProcess = ({ curtain }: { curtain: RefObject<HTMLElement> }) =>
             trigger: el,
             // The section is at least one screen tall: pin when its bottom meets the viewport bottom.
             start: 'bottom bottom',
-            end: () => `+=${slideLen + vh}`,
+            end: () => `+=${scrollLen()}`,
             pin: true,
             scrub: 0.6,
             anticipatePin: 1,
