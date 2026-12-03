@@ -3,6 +3,7 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { gsap, ScrollTrigger, prefersReducedMotion } from './gsap';
 import { useLenis } from './SmoothScroll';
 import { setCovered } from './pageEnter';
+import { clearBoot } from './boot';
 
 /**
  * Site-wide page transition (Motion system board, section 1).
@@ -36,6 +37,7 @@ export const PageTransition = () => {
   };
 
   const go = (to: string, instant: boolean) => {
+    clearBoot();
     pending.current = to;
     navigate(to);
     if (instant) hideSheet();
@@ -84,6 +86,7 @@ export const PageTransition = () => {
     // Back/forward: drop any transition in flight so it can't navigate after the
     // browser already has.
     const onPop = () => {
+      clearBoot();
       if (tl.current?.isActive()) tl.current.kill();
       pending.current = null;
       hideSheet();

@@ -1,3 +1,4 @@
+import { clearBoot } from './motion/boot';
 import { useEffect } from 'react';
 import { Routes, Route, useLocation } from 'react-router-dom';
 import { Header } from './components/site/Header';
@@ -99,8 +100,10 @@ function MainContent({ children }: { children: React.ReactNode }) {
 
 function App() {
   // Children's layout effects (GSAP start states) have run by now: show intros.
+  // Also ends the CSS hero entrance if nothing took it over (reduced motion).
   useEffect(() => {
     document.documentElement.classList.add('sq-intro-done');
+    clearBoot();
   }, []);
   return (
       <SmoothScroll>
