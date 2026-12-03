@@ -1,11 +1,18 @@
-import { PageHero, Accordion } from '../components/ui';
-import { Section } from '../components/layout';
-import { CallToAction } from '../components/sections';
-import { faqs } from '../constants';
+import { useState } from 'react';
 import { Seo } from '../components/Seo';
+import { Closing } from '../components/site/Closing';
+import { FaqHero } from '../components/pages/faq/FaqHero';
+import { FaqAnswers } from '../components/pages/faq/FaqAnswers';
+import { matchesQuery } from '../components/pages/faq/search';
+import { faqs } from '../constants/faq';
 import { breadcrumb, faqPageSchema } from '../lib/structuredData';
+import '../styles/pages/faq.css';
 
 export const FaqPage = () => {
+  // Live search shared by the hero field and the answers list.
+  const [query, setQuery] = useState('');
+  const matchCount = faqs.filter((f) => matchesQuery(f, query)).length;
+
   return (
     <>
       <Seo
@@ -20,16 +27,9 @@ export const FaqPage = () => {
           faqPageSchema(faqs),
         ]}
       />
-      <PageHero
-        eyebrow="Answers"
-        title="Frequently asked questions"
-        subtitle="What people usually want to know before they get in touch. If yours isn't here, just ask."
-        image="/images/faq-texture.jpg"
-      />
-      <Section>
-        <Accordion items={faqs} />
-      </Section>
-      <CallToAction />
+      <FaqHero query={query} setQuery={setQuery} matchCount={matchCount} />
+      <FaqAnswers query={query} setQuery={setQuery} />
+      <Closing />
     </>
   );
 };

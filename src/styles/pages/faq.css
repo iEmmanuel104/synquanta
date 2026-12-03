@@ -1,0 +1,16 @@
+/* FAQ page: things Tailwind can't say neatly. */
+
+/* Blinking mint caret on the typing demo. */
+@keyframes faq-blink { 0%, 45% { opacity: 1; } 55%, 100% { opacity: 0; } }
+.faq-caret { animation: faq-blink 1s steps(1, end) infinite; }
+
+/* The match chip pops when the count changes. */
+@keyframes faq-pop { 0% { transform: scale(0.86); opacity: 0.4; } 100% { transform: scale(1); opacity: 1; } }
+.faq-pop { animation: faq-pop 280ms cubic-bezier(0.22, 1, 0.36, 1); }
+
+/* Native search clear button in the brand colour. */
+.faq-input::-webkit-search-cancel-button { -webkit-appearance: none; appearance: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .faq-caret, .faq-pop { animation: none; }
+}
