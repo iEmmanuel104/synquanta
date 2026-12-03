@@ -80,11 +80,8 @@ export const Footer = () => {
         </div>
 
         <div className="relative px-5 pb-0 pt-14 lg:px-24 lg:pb-[30px] lg:pt-24">
-          {/* Top-right: credit and back to top (desktop) */}
+          {/* Top-right: back to top (desktop) */}
           <div className="absolute right-24 top-[108px] hidden items-center gap-6 lg:flex">
-            <a href="https://storyset.com" target="_blank" rel="noopener noreferrer" className="text-[13px] text-on-night-3 hover:text-on-night">
-              Illustrations by Storyset
-            </a>
             <button type="button" onClick={() => scrollToTarget(lenis, 0)} className="text-sm text-white hover:text-mint">
               Back to top ↑
             </button>
@@ -151,9 +148,6 @@ export const Footer = () => {
               </button>
             </div>
             <p className="text-xs text-on-night lg:text-sm lg:text-on-night-2">© 2026 SynQuanta Technologies Ltd.</p>
-            <a href="https://storyset.com" target="_blank" rel="noopener noreferrer" className="text-xs text-on-night-3 lg:hidden">
-              Illustrations by Storyset
-            </a>
           </div>
         </div>
 

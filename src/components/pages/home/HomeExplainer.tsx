@@ -97,7 +97,7 @@ export const HomeExplainer = () => {
           before we build.
         </h2>
 
-        <div className="mt-6 grid gap-6 lg:mt-[72px] lg:grid-cols-[640fr_472fr] lg:gap-[72px]">
+        <div className="mt-6 grid gap-6 lg:mt-[72px] lg:grid-cols-[640fr_472fr] lg:gap-12 xl:gap-[72px]">
           <div data-explainer-photo className="relative h-[340px] overflow-hidden rounded-3xl lg:h-[560px]">
             <Picture
               src="/r2/building.jpg"
@@ -117,14 +117,15 @@ export const HomeExplainer = () => {
               <p className="mt-1.5 text-[15px] leading-[1.5] text-body lg:mt-3.5 lg:text-base">
                 You get something to click through while there is still time to change your mind about it.
               </p>
-              <ol data-week-strip className="mt-6 grid grid-cols-5 gap-1.5 lg:mt-3.5 lg:gap-2 lg:pt-2" aria-label="A typical first week">
+              <ol data-week-strip className="mt-6 grid grid-cols-5 gap-1.5 lg:mt-3.5 lg:gap-1 lg:pt-2 xl:gap-2" aria-label="A typical first week">
                 {DAYS.map((d) => (
                   <li key={d.day} className="flex min-w-0 flex-col gap-1.5">
                     <span className="text-[11px] font-medium leading-[14px] text-body lg:text-xs lg:leading-4">{d.day}</span>
                     <span
                       data-week-fill={d.state === 'empty' ? undefined : CELL_BG[d.state]}
                       className={[
-                        'flex h-9 items-center justify-center rounded-[10px] lg:h-11 lg:justify-start lg:gap-1.5 lg:rounded-xl lg:px-2.5',
+                        // Icon over label, centred, so the longest label fits the narrowest cell.
+                        'flex h-9 min-w-0 flex-col items-center justify-center overflow-hidden rounded-[10px] px-0.5 lg:h-14 lg:gap-1 lg:rounded-xl xl:px-1',
                         d.state === 'done' ? 'bg-cream text-ink' : '',
                         d.state === 'now' ? 'bg-ink text-white' : '',
                         d.state === 'empty' ? 'bg-white shadow-[inset_0_0_0_1px_#DCE6DF]' : '',
@@ -134,7 +135,7 @@ export const HomeExplainer = () => {
                       {d.state === 'now' && (
                         <MousePointerClick aria-hidden="true" className="hidden h-3.5 w-3.5 shrink-0 text-mint lg:block" strokeWidth={2} />
                       )}
-                      {d.label && <span className="whitespace-nowrap text-[10px] font-medium lg:text-xs">{d.label}</span>}
+                      {d.label && <span className="max-w-full truncate text-[10px] font-medium leading-tight xl:text-xs">{d.label}</span>}
                       {!d.label && <span className="sr-only">Not started</span>}
                     </span>
                   </li>

@@ -19,6 +19,7 @@ import { LegalTemplate, type LegalSection, type SummarySentence } from '../compo
  *   - the analytics setup in lib/posthog.ts (cookieless, no autocapture of PII)
  *   - the Meta Pixel in lib/facebook-pixel.ts, which DOES set cookies and is
  *     the reason this page can no longer claim the site sets none
+ *   - the Smartsupp live chat in lib/smartsupp.ts (browser storage, chat transcripts)
  * If any of those change, change this page in the same commit.
  *
  * NOTE: no governing-law or jurisdiction clause. Deliberate, pending
@@ -32,7 +33,7 @@ import { LegalTemplate, type LegalSection, type SummarySentence } from '../compo
  */
 const SUMMARY: SummarySentence[] = [
   { text: 'This covers the SynQuanta website only.', sections: [0, 6, 7] },
-  { text: 'We collect what you type into the contact form, plus anonymous page statistics.', sections: [1, 2] },
+  { text: 'We collect what you type into the contact form or the live chat, plus anonymous page statistics.', sections: [1, 2] },
   { text: 'Because we advertise on Facebook and Instagram, this site also runs the Meta Pixel, which sets cookies and tells Meta which pages you opened — never your name, email or message.', sections: [1, 2, 3, 4] },
   { text: 'We do not sell anything to anyone, and we do not use what you send us to train AI models.', sections: [3] },
   { text: 'Email info@synquanta.com and we will delete your details.', sections: [4, 5] },
@@ -107,6 +108,16 @@ const SECTIONS: LegalSection[] = [
           that affects the rest of the site.
         </p>
 
+        <h3>Live chat — Smartsupp</h3>
+        <p>
+          The chat button in the corner of the page is run by <strong>Smartsupp</strong>.
+          It loads once you start using the page, and it stores a visitor ID in your
+          browser so a conversation carries on if you come back. If you chat with us,
+          Smartsupp keeps the transcript and anything you choose to type, such as your
+          name or email address, so we can reply. If you never open the chat, it holds
+          nothing you typed.
+        </p>
+
         <h3>Server logs</h3>
         <p>
           Our hosting providers keep standard technical logs (IP address, browser type,
@@ -130,6 +141,10 @@ const SECTIONS: LegalSection[] = [
           <li>
             <strong>To keep a record of enquiries</strong>: so a conversation is not lost
             if it spans weeks. Basis: our legitimate interest in running the business.
+          </li>
+          <li>
+            <strong>To answer you in the live chat</strong>: what you type into the chat
+            and the chat history, so we can reply. Basis: your request.
           </li>
           <li>
             <strong>To understand what the site is doing</strong>: aggregate, cookieless
@@ -173,6 +188,9 @@ const SECTIONS: LegalSection[] = [
             <strong>Resend</strong>: delivers the notification email to our inbox.
           </li>
           <li>
+            <strong>Smartsupp</strong>: runs the live chat and stores chat transcripts.
+          </li>
+          <li>
             <strong>PostHog</strong>: the cookieless analytics described above. It is not
             given your contact details.
           </li>
@@ -204,6 +222,10 @@ const SECTIONS: LegalSection[] = [
           <li>
             <strong>Notification emails</strong>: retained in our inbox under the same
             approach.
+          </li>
+          <li>
+            <strong>Live chat</strong>: transcripts are kept while the conversation is
+            useful, under the same approach as enquiries. Ask us to delete one and we will.
           </li>
           <li>
             <strong>Analytics</strong>: aggregate and cookieless, retained per our
@@ -282,8 +304,8 @@ export const PrivacyPage = () => {
         title="Privacy Policy"
         sub="What this website collects, why we collect it, and how to get it removed."
         summary={SUMMARY}
-        lastUpdated="10 August 2026"
-        lastUpdatedIso="2026-08-10"
+        lastUpdated="3 December 2026"
+        lastUpdatedIso="2026-12-03"
         sections={SECTIONS}
       />
     </>

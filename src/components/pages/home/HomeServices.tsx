@@ -227,7 +227,7 @@ export const HomeServices = () => {
                 onPointerEnter={() => setActive(i)}
                 onFocus={() => setActive(i)}
                 className={[
-                  'group flex min-h-[84px] items-center gap-8 rounded-2xl py-[18px] transition-colors duration-300',
+                  'group flex min-h-[84px] items-center gap-8 rounded-2xl px-6 py-[22px] transition-colors duration-300',
                   i === active ? 'bg-surface-2' : 'bg-transparent',
                 ].join(' ')}
               >
@@ -254,7 +254,7 @@ export const HomeServices = () => {
                 <div
                   className={[
                     'flex gap-3 rounded-2xl py-[18px] transition-[background-color,padding] duration-300',
-                    isOpen ? 'bg-surface-2 px-3.5' : 'px-0',
+                    isOpen ? 'bg-surface-2 px-4' : 'px-0',
                   ].join(' ')}
                 >
                   <div className="min-w-0 flex-1">
