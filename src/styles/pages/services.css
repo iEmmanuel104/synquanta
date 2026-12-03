@@ -1,0 +1,22 @@
+/* Services page. */
+
+/* Intro photo: full-width element clipped to the 1248 content column with a
+   24px radius. Motion opens the clip to full bleed at the top of the page. */
+@media (min-width: 1024px) {
+  .svc-photo { clip-path: inset(0 max(96px, calc((100% - 1248px) / 2)) round 24px); }
+}
+
+/* Values rows: the description reveal on mobile uses a grid-rows height
+   transition with a little overshoot (the "spring" in the notes). */
+.svc-value-body {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 420ms cubic-bezier(0.34, 1.4, 0.64, 1);
+}
+.svc-value-body[data-open='true'] { grid-template-rows: 1fr; }
+@media (min-width: 1024px) {
+  .svc-value-body { display: flex; align-items: center; transition: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .svc-value-body { transition: none; }
+}

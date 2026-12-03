@@ -2,7 +2,9 @@ import { Service } from '../types';
 
 /**
  * Display order matters: the home-page teaser shows the first three and the
- * footer the first five.
+ * footer the first five. The Services page numbers them 01-08 in this order,
+ * and the footer links to the ids as /services#<id> anchors.
+ * Descriptions are the approved redesign copy (design/home/prd.md).
  */
 export const services: Service[] = [
   {
@@ -20,7 +22,7 @@ export const services: Service[] = [
     title: 'Custom ERP Systems',
     href: '/erp',
     description:
-      'Inventory, finance, HR, procurement and reporting in one system, built around how your business actually works instead of forcing it into an off-the-shelf mould.',
+      'Inventory, finance, HR, procurement and reporting in one system, built around how your business actually works.',
   },
   {
     id: 'ai-systems',
@@ -44,7 +46,7 @@ export const services: Service[] = [
     illustration: '/illustrations/ai-integrations.svg',
     title: 'AI Integrations',
     description:
-      'Language models, copilots and automation wired into the tools you already run, so AI helps where the work happens rather than in yet another tab.',
+      'Language models, copilots and automation wired into the tools you already run, so AI helps where the work happens.',
   },
   {
     id: 'custom-software',
@@ -52,7 +54,7 @@ export const services: Service[] = [
     illustration: '/illustrations/custom-software.svg',
     title: 'Custom Software & Platforms',
     description:
-      'Software written for the way your business actually runs, rather than the way a generic tool assumes it does.',
+      'Software written for the way your business actually runs.',
   },
   {
     id: 'system-architecture',
