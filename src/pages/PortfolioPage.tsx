@@ -1,8 +1,10 @@
-import { PageHero } from '../components/ui';
-import { PortfolioGrid, CallToAction } from '../components/sections';
 import { Seo } from '../components/Seo';
+import { Closing } from '../components/site/Closing';
+import { PortfolioIntro } from '../components/pages/portfolio/PortfolioIntro';
+import { WorkGrid } from '../components/pages/portfolio/WorkGrid';
 import { portfolioProjects } from '../constants';
 import { breadcrumb, creativeWorkListSchema } from '../lib/structuredData';
+import '../styles/pages/portfolio.css';
 
 export const PortfolioPage = () => {
   return (
@@ -19,14 +21,9 @@ export const PortfolioPage = () => {
           creativeWorkListSchema(portfolioProjects),
         ]}
       />
-      <PageHero
-        eyebrow="Selected work"
-        title="Products we've designed and built"
-        subtitle="Products we've shipped for founders, businesses and non-profits, from AI marketing and service marketplaces to fintech, education and e-commerce. Each one started as a conversation much like the one you're about to have."
-        image="/images/portfolio-texture.jpg"
-      />
-      <PortfolioGrid />
-      <CallToAction />
+      <PortfolioIntro />
+      <WorkGrid />
+      <Closing secondary={null} />
     </>
   );
 };

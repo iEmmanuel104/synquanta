@@ -1,7 +1,9 @@
 import { useEffect } from 'react';
-import { LazyMotion, MotionConfig, domAnimation } from 'framer-motion';
 import { Routes, Route, useLocation } from 'react-router-dom';
-import { Header, Footer } from './components/layout';
+import { Header } from './components/site/Header';
+import { Footer } from './components/site/Footer';
+import { SmoothScroll } from './motion/SmoothScroll';
+import { PageTransition } from './motion/PageTransition';
 import { capturePageview } from './lib/posthog';
 import { trackPageView, trackViewContent } from './lib/facebook-pixel';
 import { captureAttribution } from './lib/attribution';
@@ -85,15 +87,30 @@ function Pageviews() {
   return null;
 }
 
-function App() {
+/** Home's hero sits under the transparent header; every other page clears it. */
+function MainContent({ children }: { children: React.ReactNode }) {
+  const { pathname } = useLocation();
   return (
-    <LazyMotion features={domAnimation} strict>
-      <MotionConfig reducedMotion="user">
+    <main id="main-content" className={pathname === '/' ? '' : 'pt-[69px] lg:pt-[89px]'}>
+      {children}
+    </main>
+  );
+}
+
+function App() {
+  // Children's layout effects (GSAP start states) have run by now: show intros.
+  useEffect(() => {
+    document.documentElement.classList.add('sq-intro-done');
+  }, []);
+  return (
+      <SmoothScroll>
       <div className="min-h-screen">
         <ScrollManager />
         <Pageviews />
+        <PageTransition />
         <Header />
-        <main id="main-content">
+        <div className="sq-page">
+        <MainContent>
           <Routes>
             <Route path="/" element={<HomePage />} />
             <Route path="/services" element={<ServicesPage />} />
@@ -111,6 +128,10 @@ function App() {
                 the ROUTES entry in entry-prerender.tsx, public/sitemap.xml and
                 scripts/indexnow.mjs. */}
             {/* <Route path="/hvac" element={<HvacPage />} /> */}
+            {/* The hvac pages still animate with framer-motion's `m` components,
+                which need a <LazyMotion features={domAnimation}> ancestor. The
+                redesign removed the app-wide one, so wrap these routes in it
+                (or port them to GSAP) when relaunching. */}
             {/* The site's own legal pages. Scoped to this website only. */}
             <Route path="/terms" element={<TermsPage />} />
             <Route path="/privacy" element={<PrivacyPage />} />
@@ -124,11 +145,11 @@ function App() {
             */}
             <Route path="*" element={<NotFoundPage />} />
           </Routes>
-        </main>
+        </MainContent>
+        </div>
         <Footer />
       </div>
-      </MotionConfig>
-    </LazyMotion>
+      </SmoothScroll>
   );
 }
 

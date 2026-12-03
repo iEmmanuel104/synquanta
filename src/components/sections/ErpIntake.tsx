@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowLeft, ArrowRight, CalendarDays, CheckCircle2, ClipboardList, Loader2, AlertCircle } from 'lucide-react';
+import { CalendarDays, Check, CheckCircle2, ListChecks, Loader2, AlertCircle } from 'lucide-react';
 import { captureEvent } from '../../lib/posthog';
 import { trackLead, trackFormStart } from '../../lib/facebook-pixel';
 import { attributionLine, getAttribution } from '../../lib/attribution';
 import { CountrySelect } from '../ui/CountrySelect';
+import { gsap, MQ, T, prefersReducedMotion, useGSAP } from '../../motion/gsap';
 
 /**
  * The ERP enquiry flow on /erp: the landing page every ERP ad points at.
@@ -19,10 +20,24 @@ import { CountrySelect } from '../ui/CountrySelect';
  * platform DB, team notified, reply-to = the prospect), with need = "A custom
  * ERP system" and the answers written out as a readable brief, so no backend
  * change is required. The ad that brought them is appended from attribution.ts.
+ *
+ * Redesign (2026-12): restyled to the approved design. The questions, step
+ * logic, validation, payload, endpoint and analytics are unchanged. Additions
+ * are visual only: the mode highlight slides between the two cards, steps slide
+ * sideways, chips pop when picked, and `onProgress` reports the current step so
+ * the page can show it in its sticky step bar and "next steps" card.
  */
 
 type Mode = 'questionnaire' | 'booking';
 type Status = 'idle' | 'sending' | 'sent' | 'error';
+
+export interface IntakeProgress {
+  mode: Mode;
+  step: number;
+  total: number;
+  stepName: string;
+  status: Status;
+}
 
 const BUSINESS_TYPES = [
   'Distribution / wholesale',
@@ -93,43 +108,61 @@ const empty = {
 type Form = typeof empty;
 
 const fieldCls =
-  'w-full rounded-sq-lg border-[1.5px] border-cream-green bg-neutral-off-white px-3.5 py-3 text-[15px] text-forest-deep placeholder:text-neutral-light-gray outline-none transition-all duration-200 focus:border-sage-medium focus:bg-white focus:ring-4 focus:ring-sage-light/20';
+  'w-full rounded-[14px] border border-line bg-white px-4 py-[15px] text-[15px] leading-[1.3] text-ink placeholder:text-[#8A9A90] outline-none transition-[border-color,box-shadow] duration-200 focus:border-sage-bright focus:ring-4 focus:ring-mint/30';
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+/** Chip pop on select (scale .94 → 1). Skipped under reduced motion. */
+const pop = (el: HTMLElement) => {
+  if (prefersReducedMotion()) return;
+  gsap.fromTo(el, { scale: 0.94 }, { scale: 1, duration: T.ui, ease: 'back.out(2.5)', clearProps: 'transform' });
+};
 
 /** A tappable choice. Single- or multi-select depending on the caller. */
 const Chip = ({ on, children, onClick }: { on: boolean; children: React.ReactNode; onClick: () => void }) => (
   <button
     type="button"
     aria-pressed={on}
-    onClick={onClick}
-    className={`rounded-full border-[1.5px] px-4 py-2.5 text-left text-[14.5px] font-medium transition-all duration-150 ${
-      on
-        ? 'border-forest-primary bg-forest-primary text-white shadow-sq'
-        : 'border-cream-green bg-white text-forest-deep hover:border-sage-medium'
+    onClick={(e) => {
+      pop(e.currentTarget);
+      onClick();
+    }}
+    className={`inline-flex items-center gap-1.5 rounded-full border px-[13px] py-2 text-left text-[13px] leading-[1.3] lg:px-4 lg:py-[9px] lg:text-sm text-ink transition-[background-color,border-color] duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sage ${
+      on ? 'border-sage-bright bg-cream font-semibold' : 'border-line bg-white font-medium hover:border-mint'
     }`}
   >
+    {on && <Check aria-hidden="true" className="erp-check h-3.5 w-3.5 shrink-0" strokeWidth={2.4} />}
     {children}
   </button>
 );
 
 const Q = ({ label, hint, children }: { label: string; hint?: string; children: React.ReactNode }) => (
-  <fieldset className="mb-6">
-    <legend className="mb-1 text-[15px] font-semibold text-forest-deep">{label}</legend>
-    {hint && <p className="mb-3 text-[13px] text-neutral-medium-gray">{hint}</p>}
-    <div className={`flex flex-wrap gap-2.5 ${hint ? '' : 'mt-3'}`}>{children}</div>
+  <fieldset className="mb-5 lg:mb-6">
+    <legend className={`text-lg font-medium leading-[1.3] text-ink lg:text-xl ${hint ? 'mb-1' : 'mb-5 lg:mb-6'}`}>{label}</legend>
+    {hint && <p className="mb-4 text-[13px] leading-[1.5] text-body">{hint}</p>}
+    <div className="flex flex-wrap gap-2">{children}</div>
   </fieldset>
 );
 
 const Field = ({ label, optional, children }: { label: string; optional?: boolean; children: React.ReactNode }) => (
-  <label className="mb-4 flex flex-col gap-[7px]">
-    <span className="text-[13px] font-semibold text-neutral-charcoal">
-      {label} {optional && <span className="font-normal text-neutral-light-gray">(optional)</span>}
+  <label className="mb-4 flex flex-col gap-2">
+    <span className="text-sm font-medium text-ink">
+      {label} {optional && <span className="font-normal text-body">(optional)</span>}
     </span>
     {children}
   </label>
 );
 
-export const ErpIntake = ({ initialMode = 'questionnaire' }: { initialMode?: Mode }) => {
+export const ErpIntake = ({
+  initialMode = 'questionnaire',
+  request = 0,
+  onProgress,
+}: {
+  initialMode?: Mode;
+  /** Bumped by the page each time a CTA picks a path. */
+  request?: number;
+  /** Called whenever the mode, step or send status changes (display only). */
+  onProgress?: (p: IntakeProgress) => void;
+}) => {
   const [mode, setMode] = useState<Mode>(initialMode);
   const [step, setStep] = useState(0);
   const [f, setF] = useState<Form>(empty);
@@ -166,11 +199,68 @@ export const ErpIntake = ({ initialMode = 'questionnaire' }: { initialMode?: Mod
   };
 
   // The page's hero buttons pick a path; follow them without losing answers.
+  // `request` changes on every pick, so a repeat pick still applies after the
+  // visitor switched tabs by hand (initialMode alone wouldn't change then).
+  // After a successful send the form shows its "sent" card; a fresh pick from
+  // the page brings the form back instead of scrolling to that card again.
+  const modeNow = useRef(mode);
+  modeNow.current = mode;
+  const statusNow = useRef(status);
+  statusNow.current = status;
+  const prevInitial = useRef(initialMode);
   useEffect(() => {
+    const changed = prevInitial.current !== initialMode;
+    prevInitial.current = initialMode;
+    if (!changed && modeNow.current === initialMode && statusNow.current !== 'sent') return;
     setMode((m) => (m === initialMode ? m : initialMode));
     setStep(0);
     setError('');
-  }, [initialMode]);
+    setStatus((s) => (s === 'sending' ? s : 'idle'));
+  }, [initialMode, request]);
+
+  // Report progress to the page (sticky step bar, "next steps" card). Display only.
+  useEffect(() => {
+    onProgress?.({ mode, step, total: STEPS.length, stepName: STEPS[step], status });
+  }, [mode, step, status, onProgress]);
+
+  // ---------------------------------------------------------------- motion (visual only)
+  const stepBox = useRef<HTMLDivElement>(null);
+  const highlight = useRef<HTMLSpanElement>(null);
+  const modeCards = useRef<Record<Mode, HTMLButtonElement | null>>({ questionnaire: null, booking: null });
+  const prevStep = useRef(step);
+  const prevMode = useRef(mode);
+
+  // Steps slide sideways (x ±24 + fade) when Next/Back or the mode changes.
+  useGSAP(
+    () => {
+      const dir = step >= prevStep.current ? 1 : -1;
+      const changed = step !== prevStep.current || mode !== prevMode.current;
+      prevStep.current = step;
+      if (!changed || !stepBox.current) return;
+      const mm = gsap.matchMedia();
+      mm.add(MQ.motion, () => {
+        gsap.fromTo(stepBox.current, { x: 24 * dir, autoAlpha: 0 }, { x: 0, autoAlpha: 1, duration: 0.42, ease: 'sq', clearProps: 'all' });
+      });
+    },
+    { dependencies: [step, mode], revertOnUpdate: true },
+  );
+
+  // The mode highlight slides from the old card to the new one (280ms).
+  useGSAP(
+    () => {
+      const from = modeCards.current[prevMode.current];
+      const to = modeCards.current[mode];
+      prevMode.current = mode;
+      if (!from || !to || from === to || !from.isConnected || !highlight.current) return;
+      const a = from.getBoundingClientRect();
+      const b = to.getBoundingClientRect();
+      const mm = gsap.matchMedia();
+      mm.add(MQ.motion, () => {
+        gsap.from(highlight.current, { x: a.left - b.left, y: a.top - b.top, duration: T.ui, ease: 'sq', clearProps: 'transform' });
+      });
+    },
+    { dependencies: [mode], revertOnUpdate: true },
+  );
 
   const businessLabel = f.businessType === 'Other' && f.businessTypeOther.trim() ? f.businessTypeOther.trim() : f.businessType;
 
@@ -302,7 +392,7 @@ export const ErpIntake = ({ initialMode = 'questionnaire' }: { initialMode?: Mod
 
   const businessQ = (
     <>
-      <Q label="What kind of business do you run?">
+      <Q label="What kind of business is it?">
         {BUSINESS_TYPES.map((o) => (
           <Chip key={o} on={f.businessType === o} onClick={() => one('businessType', o)}>
             {o}
@@ -314,7 +404,7 @@ export const ErpIntake = ({ initialMode = 'questionnaire' }: { initialMode?: Mod
           <input className={fieldCls} value={f.businessTypeOther} onChange={inp('businessTypeOther')} placeholder="e.g. a chain of pharmacies" />
         </Field>
       )}
-      <Q label="How many people work in the business?">
+      <Q label="How many people work there?">
         {TEAM_SIZES.map((o) => (
           <Chip key={o} on={f.teamSize === o} onClick={() => one('teamSize', o)}>
             {o}
@@ -328,18 +418,18 @@ export const ErpIntake = ({ initialMode = 'questionnaire' }: { initialMode?: Mod
   if (status === 'sent') {
     const wantsSession = sentMode === 'booking' || f.followUp === 'session';
     return (
-      <div ref={top} className="scroll-mt-24 rounded-sq-2xl border border-cream-green bg-white p-8 text-center shadow-sq-lg sm:p-12">
-        <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-full bg-cream-green">
-          <CheckCircle2 className="h-8 w-8 text-forest-primary" />
+      <div ref={top} className="scroll-mt-32 rounded-[20px] border border-line bg-white p-6 text-center lg:scroll-mt-24 lg:rounded-[28px] lg:p-12">
+        <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-full bg-cream">
+          <CheckCircle2 className="h-8 w-8 text-forest" aria-hidden="true" />
         </div>
-        <h3 className="mb-3 text-2xl font-semibold text-forest-deep">
+        <h3 className="mb-3 text-2xl font-medium tracking-[-0.5px] text-ink lg:text-[28px]">
           Thanks{f.name ? `, ${f.name.trim().split(' ')[0]}` : ''}. That’s with our team now.
         </h3>
-        <p className="mx-auto max-w-lg text-base leading-relaxed text-neutral-medium-gray">
+        <p className="mx-auto max-w-lg text-base leading-relaxed text-body">
           {wantsSession
             ? 'We’ll email you within one working day to confirm a time for your session. '
             : 'We’ll read your answers and email you within one working day with our first thoughts and next steps. '}
-          Look out for a message to <span className="font-medium text-forest-primary">{f.email}</span>.
+          Look out for a message to <span className="font-medium text-forest">{f.email}</span>.
         </p>
         <ol className="mx-auto mt-8 grid max-w-2xl gap-3 text-left sm:grid-cols-3">
           {[
@@ -347,10 +437,10 @@ export const ErpIntake = ({ initialMode = 'questionnaire' }: { initialMode?: Mod
             ['2', 'We reply by email', wantsSession ? 'We confirm a time that suits you.' : 'With questions, first ideas and options.'],
             ['3', 'We talk it through', 'A session with our team, at no cost.'],
           ].map(([n, t, d]) => (
-            <li key={n} className="rounded-sq-lg bg-neutral-off-white p-4">
-              <div className="mb-1 text-sm font-semibold text-sage-medium">Step {n}</div>
-              <div className="font-semibold text-forest-deep">{t}</div>
-              <div className="text-sm text-neutral-medium-gray">{d}</div>
+            <li key={n} className="rounded-[14px] bg-surface-2 p-4">
+              <div className="mb-1 text-sm font-semibold text-sage">Step {n}</div>
+              <div className="font-medium text-ink">{t}</div>
+              <div className="text-sm text-body">{d}</div>
             </li>
           ))}
         </ol>
@@ -361,9 +451,9 @@ export const ErpIntake = ({ initialMode = 'questionnaire' }: { initialMode?: Mod
               setF((s) => ({ ...s, slots: [] }));
               switchMode('booking');
             }}
-            className="mt-8 inline-flex items-center gap-2 rounded-sq-lg border-2 border-forest-deep px-5 py-2.5 font-semibold text-forest-deep transition-colors hover:bg-forest-deep hover:text-white"
+            className="sq-press mt-8 inline-flex items-center gap-2 rounded-full border border-ink px-5 py-3 font-medium text-ink hover:bg-ink hover:text-white"
           >
-            <CalendarDays className="h-5 w-5" /> Want to talk sooner? Book a session
+            <CalendarDays className="h-5 w-5" aria-hidden="true" /> Want to talk sooner? Book a session
           </button>
         )}
       </div>
@@ -373,229 +463,236 @@ export const ErpIntake = ({ initialMode = 'questionnaire' }: { initialMode?: Mod
   const last = mode === 'booking' || step === STEPS.length - 1;
 
   return (
-    <div ref={top} className="scroll-mt-24">
+    <div ref={top} className="erp-intake scroll-mt-32 lg:scroll-mt-24">
       {/* Path picker */}
-      <div className="mb-6 grid grid-cols-1 gap-3 sm:grid-cols-2" role="tablist" aria-label="How would you like to start?">
+      <div className="mb-5 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:mb-7" role="tablist" aria-label="How would you like to start?">
         {(
           [
-            ['questionnaire', ClipboardList, 'Tell us about your business', 'About 2 minutes, mostly taps. We reply with first ideas.'],
+            ['questionnaire', ListChecks, 'Tell us about your business', 'About 2 minutes, mostly taps. We reply with first ideas.'],
             ['booking', CalendarDays, 'Book a session', 'Talk it through with our team. We confirm a time by email.'],
           ] as const
         ).map(([m, Icon, t, d]) => (
           <button
             key={m}
+            ref={(el) => {
+              modeCards.current[m] = el;
+            }}
             type="button"
             role="tab"
             aria-selected={mode === m}
             onClick={() => mode !== m && switchMode(m)}
-            className={`flex items-start gap-3.5 rounded-sq-xl border-2 p-5 text-left transition-all ${
-              mode === m ? 'border-forest-primary bg-white shadow-sq-lg' : 'border-cream-green bg-white/60 hover:border-sage-medium'
+            className={`relative flex items-start gap-3.5 rounded-[20px] border border-line p-4 text-left lg:p-5 transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sage ${
+              mode === m ? 'bg-white' : 'bg-white/60 hover:bg-white'
             }`}
           >
-            <span className={`mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-full ${mode === m ? 'bg-forest-primary text-white' : 'bg-cream-green text-forest-primary'}`}>
-              <Icon className="h-5 w-5" />
+            {mode === m && (
+              <span ref={highlight} aria-hidden="true" className="pointer-events-none absolute -inset-px z-10 rounded-[20px] border-2 border-ink" />
+            )}
+            <span
+              className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl transition-colors duration-200 ${
+                mode === m ? 'bg-ink text-white' : 'bg-surface-2 text-ink'
+              }`}
+            >
+              <Icon className="h-[18px] w-[18px]" aria-hidden="true" />
             </span>
-            <span>
-              <span className="block text-[16.5px] font-semibold text-forest-deep">{t}</span>
-              <span className="block text-sm text-neutral-medium-gray">{d}</span>
+            <span className="flex flex-col gap-1">
+              <span className="block text-base font-semibold leading-[1.3] text-ink lg:text-[17px]">{t}</span>
+              <span className="block text-sm leading-[1.5] text-body">{d}</span>
             </span>
           </button>
         ))}
       </div>
 
-      <div className="relative overflow-hidden rounded-sq-2xl border border-cream-green bg-white p-6 shadow-sq-lg sm:p-8 lg:p-10">
-        <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-forest-primary via-sage-medium to-sage-light" />
-
+      <div className="relative rounded-[20px] border border-line bg-white p-5 lg:rounded-[28px] lg:p-8">
         {mode === 'questionnaire' && (
-          <div className="mb-7">
-            <div className="mb-2 flex justify-between text-[13px] font-semibold">
-              <span className="text-forest-primary">{STEPS[step]}</span>
-              <span className="text-neutral-medium-gray">
+          <div className="mb-6">
+            <div className="mb-2.5 flex justify-between text-[13px]">
+              <span className="font-medium text-body">
                 Step {step + 1} of {STEPS.length}
               </span>
+              <span className="font-semibold text-ink">{STEPS[step]}</span>
             </div>
-            <div className="h-1.5 overflow-hidden rounded-full bg-cream-green" aria-hidden="true">
-              <div className="h-full rounded-full bg-forest-primary transition-all duration-300" style={{ width: `${((step + 1) / STEPS.length) * 100}%` }} />
+            <div className="h-1.5 overflow-hidden rounded-full bg-surface-2" aria-hidden="true">
+              <div
+                className="h-full rounded-full bg-sage-bright transition-[width] duration-500 [transition-timing-function:cubic-bezier(.22,1,.36,1)]"
+                style={{ width: `${((step + 1) / STEPS.length) * 100}%` }}
+              />
             </div>
           </div>
         )}
 
-        {mode === 'questionnaire' && step === 0 && (
-          <>
-            {businessQ}
-            <CountrySelect label="Which country are you in?" optional value={f.country} onChange={(v, auto) => (auto ? setF((s) => ({ ...s, country: v })) : set('country', v))} />
-          </>
-        )}
-
-        {mode === 'questionnaire' && step === 1 && (
-          <Q label="What does your business run on today?" hint="Pick all that apply.">
-            {TOOLS.map((o) => (
-              <Chip key={o} on={f.tools.includes(o)} onClick={() => many('tools', o)}>
-                {o}
-              </Chip>
-            ))}
-          </Q>
-        )}
-
-        {mode === 'questionnaire' && step === 2 && (
-          <>
-            <Q label="What isn’t working well?" hint="Pick all that apply.">
-              {PAINS.map((o) => (
-                <Chip key={o} on={f.pains.includes(o)} onClick={() => many('pains', o)}>
-                  {o}
-                </Chip>
-              ))}
-            </Q>
-            <Q label="What should one system handle first?" hint="Optional. Pick any.">
-              {AREAS.map((o) => (
-                <Chip key={o} on={f.areas.includes(o)} onClick={() => many('areas', o)}>
-                  {o}
-                </Chip>
-              ))}
-            </Q>
-          </>
-        )}
-
-        {mode === 'questionnaire' && step === 3 && (
-          <>
-            <Q label="When would you like this in place?" hint="We can start as soon as we’ve agreed the plan together, so sooner is very doable.">
-              {TIMELINES.map((o, i) => (
-                <Chip key={o} on={f.timeline === o} onClick={() => one('timeline', o)}>
-                  {i === 0 ? (
-                    <span className="flex items-center gap-2">
-                      {o}
-                      <span
-                        className={`rounded-full px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide ${
-                          f.timeline === o ? 'bg-white/20 text-white' : 'bg-mint-pale text-forest-primary'
-                        }`}
-                      >
-                        Most popular
-                      </span>
-                    </span>
-                  ) : (
-                    o
-                  )}
-                </Chip>
-              ))}
-            </Q>
-            <fieldset className="mb-6">
-              <legend className="mb-1 text-[15px] font-semibold text-forest-deep">Do you have a budget in mind?</legend>
-              <p className="mb-3 text-[13px] text-neutral-medium-gray">
-                Optional, in US dollars. A rough figure is fine. It helps us suggest the right size of first step.
-              </p>
-              <div className="flex flex-col items-start gap-2.5 sm:flex-row sm:items-center">
-                <div className="relative w-full sm:flex-1">
-                  <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[15px] font-semibold text-neutral-medium-gray">
-                    $
-                  </span>
-                  <input
-                    className={`${fieldCls} pl-8`}
-                    inputMode="numeric"
-                    aria-label="Budget in US dollars"
-                    placeholder="e.g. 10,000"
-                    value={f.budget === NOT_SURE ? '' : f.budget.replace(/^\$/, '')}
-                    onChange={(e) => {
-                      const digits = e.target.value.replace(/\D/g, '').slice(0, 9);
-                      set('budget', digits ? `$${Number(digits).toLocaleString('en-US')}` : '');
-                    }}
-                  />
-                </div>
-                <Chip on={f.budget === NOT_SURE} onClick={() => one('budget', NOT_SURE)}>
-                  {NOT_SURE}
-                </Chip>
+        <div ref={stepBox}>
+          {mode === 'questionnaire' && step === 0 && (
+            <>
+              {businessQ}
+              <div className="erp-country">
+                <CountrySelect label="Country" optional value={f.country} onChange={(v, auto) => (auto ? setF((s) => ({ ...s, country: v })) : set('country', v))} />
               </div>
-            </fieldset>
-            <Field label="Anything else we should know?" optional>
-              <textarea
-                className={`${fieldCls} min-h-[96px] resize-y`}
-                rows={3}
-                value={f.notes}
-                onChange={inp('notes')}
-                placeholder="In your own words: how the business works, what slows you down, what you’d love to see in one place."
-              />
-            </Field>
-          </>
-        )}
+            </>
+          )}
 
-        {mode === 'questionnaire' && step === 4 && (
-          <>
-            <p className="mb-5 text-[15px] text-neutral-medium-gray">Last step. Where should we send our reply?</p>
-            {contactFields}
-            <Q label="What would you like next?">
-              <Chip on={f.followUp === 'email'} onClick={() => set('followUp', 'email')}>
-                Email me your first thoughts
-              </Chip>
-              <Chip on={f.followUp === 'session'} onClick={() => set('followUp', 'session')}>
-                Book a session with the team
-              </Chip>
-            </Q>
-          </>
-        )}
-
-        {mode === 'booking' && (
-          <>
-            <p className="mb-6 text-[15px] text-neutral-medium-gray">
-              A few details so the session is useful from the first minute. We’ll confirm a time by email
-              {tz ? ` (your time zone: ${tz.replace(/_/g, ' ')})` : ''}.
-            </p>
-            {businessQ}
-            {contactFields}
-            <Q label="When suits you?">
-              {SLOTS.map((o) => (
-                <Chip key={o} on={f.slots.includes(o)} onClick={() => many('slots', o)}>
+          {mode === 'questionnaire' && step === 1 && (
+            <Q label="What does your business run on today?" hint="Pick all that apply.">
+              {TOOLS.map((o) => (
+                <Chip key={o} on={f.tools.includes(o)} onClick={() => many('tools', o)}>
                   {o}
                 </Chip>
               ))}
             </Q>
-            <Field label="What would you like to talk about?" optional>
-              <textarea
-                className={`${fieldCls} min-h-[84px] resize-y`}
-                rows={3}
-                value={f.notes}
-                onChange={inp('notes')}
-                placeholder="A line or two about your business and what you want to fix."
-              />
-            </Field>
-          </>
-        )}
+          )}
+
+          {mode === 'questionnaire' && step === 2 && (
+            <>
+              <Q label="What isn’t working well?" hint="Pick all that apply.">
+                {PAINS.map((o) => (
+                  <Chip key={o} on={f.pains.includes(o)} onClick={() => many('pains', o)}>
+                    {o}
+                  </Chip>
+                ))}
+              </Q>
+              <Q label="What should one system handle first?" hint="Optional. Pick any.">
+                {AREAS.map((o) => (
+                  <Chip key={o} on={f.areas.includes(o)} onClick={() => many('areas', o)}>
+                    {o}
+                  </Chip>
+                ))}
+              </Q>
+            </>
+          )}
+
+          {mode === 'questionnaire' && step === 3 && (
+            <>
+              <Q label="When would you like this in place?" hint="We can start as soon as we’ve agreed the plan together, so sooner is very doable.">
+                {TIMELINES.map((o, i) => (
+                  <Chip key={o} on={f.timeline === o} onClick={() => one('timeline', o)}>
+                    {i === 0 ? (
+                      <span className="flex items-center gap-2">
+                        {o}
+                        <span className="rounded-full bg-surface-2 px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-forest">Most popular</span>
+                      </span>
+                    ) : (
+                      o
+                    )}
+                  </Chip>
+                ))}
+              </Q>
+              <fieldset className="mb-6">
+                <legend className="mb-1 text-lg font-medium leading-[1.3] text-ink lg:text-xl">Do you have a budget in mind?</legend>
+                <p className="mb-4 text-[13px] leading-[1.5] text-body">
+                  Optional, in US dollars. A rough figure is fine. It helps us suggest the right size of first step.
+                </p>
+                <div className="flex flex-col items-start gap-2.5 sm:flex-row sm:items-center">
+                  <div className="relative w-full sm:flex-1">
+                    <span className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[15px] font-medium text-body">$</span>
+                    <input
+                      className={`${fieldCls} pl-8`}
+                      inputMode="numeric"
+                      aria-label="Budget in US dollars"
+                      placeholder="e.g. 10,000"
+                      value={f.budget === NOT_SURE ? '' : f.budget.replace(/^\$/, '')}
+                      onChange={(e) => {
+                        const digits = e.target.value.replace(/\D/g, '').slice(0, 9);
+                        set('budget', digits ? `$${Number(digits).toLocaleString('en-US')}` : '');
+                      }}
+                    />
+                  </div>
+                  <Chip on={f.budget === NOT_SURE} onClick={() => one('budget', NOT_SURE)}>
+                    {NOT_SURE}
+                  </Chip>
+                </div>
+              </fieldset>
+              <Field label="Anything else we should know?" optional>
+                <textarea
+                  className={`${fieldCls} min-h-[96px] resize-y`}
+                  rows={3}
+                  value={f.notes}
+                  onChange={inp('notes')}
+                  placeholder="In your own words: how the business works, what slows you down, what you’d love to see in one place."
+                />
+              </Field>
+            </>
+          )}
+
+          {mode === 'questionnaire' && step === 4 && (
+            <>
+              <p className="mb-5 text-[15px] text-body">Last step. Where should we send our reply?</p>
+              {contactFields}
+              <Q label="What would you like next?">
+                <Chip on={f.followUp === 'email'} onClick={() => set('followUp', 'email')}>
+                  Email me your first thoughts
+                </Chip>
+                <Chip on={f.followUp === 'session'} onClick={() => set('followUp', 'session')}>
+                  Book a session with the team
+                </Chip>
+              </Q>
+            </>
+          )}
+
+          {mode === 'booking' && (
+            <>
+              <p className="mb-6 text-[15px] leading-[1.5] text-body">
+                A few details so the session is useful from the first minute. We’ll confirm a time by email
+                {tz ? ` (your time zone: ${tz.replace(/_/g, ' ')})` : ''}.
+              </p>
+              {businessQ}
+              {contactFields}
+              <Q label="When suits you?">
+                {SLOTS.map((o) => (
+                  <Chip key={o} on={f.slots.includes(o)} onClick={() => many('slots', o)}>
+                    {o}
+                  </Chip>
+                ))}
+              </Q>
+              <Field label="What would you like to talk about?" optional>
+                <textarea
+                  className={`${fieldCls} min-h-[84px] resize-y`}
+                  rows={3}
+                  value={f.notes}
+                  onChange={inp('notes')}
+                  placeholder="A line or two about your business and what you want to fix."
+                />
+              </Field>
+            </>
+          )}
+        </div>
 
         {error && (
-          <div role="alert" className="mb-4 flex items-start gap-2 rounded-sq-lg border border-red-100 bg-red-50 px-4 py-3 text-sm text-red-700">
-            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" /> <span>{error}</span>
+          <div role="alert" className="mb-4 flex items-start gap-2 rounded-[14px] border border-red-100 bg-red-50 px-4 py-3 text-sm text-red-700">
+            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" /> <span>{error}</span>
           </div>
         )}
 
-        <div className="mt-2 flex items-center gap-3">
-          {mode === 'questionnaire' && step > 0 && (
+        <div className="mt-2 flex items-center gap-3 border-t border-line pt-2">
+          {mode === 'questionnaire' && (
             <button
               type="button"
               onClick={back}
-              className="inline-flex items-center gap-1.5 rounded-sq-lg px-4 py-3.5 font-semibold text-forest-deep hover:bg-cream-green"
+              disabled={step === 0}
+              className="sq-underline -ml-1 px-1 py-2 text-[15px] font-medium text-[#8A9A90] enabled:text-ink disabled:cursor-default"
             >
-              <ArrowLeft className="h-4 w-4" /> Back
+              Back
             </button>
           )}
           <button
             type="button"
             onClick={last ? submit : next}
             disabled={status === 'sending'}
-            className="group ml-auto inline-flex flex-1 items-center justify-center gap-2 rounded-sq-lg bg-gradient-to-r from-forest-deep to-sage-medium px-7 py-3.5 text-[17px] font-semibold text-white shadow-sq transition-all duration-300 hover:-translate-y-0.5 hover:shadow-sq-lg disabled:opacity-70 sm:flex-none sm:min-w-[240px]"
+            className="sq-press ml-auto inline-flex items-center justify-center gap-2 rounded-full bg-ink px-6 py-3.5 text-base font-medium leading-[1.3] text-white hover:bg-forest disabled:opacity-70"
           >
             {status === 'sending' ? (
               <>
-                <Loader2 className="h-5 w-5 animate-spin" /> Sending…
+                <Loader2 className="h-5 w-5 animate-spin" aria-hidden="true" /> Sending…
               </>
+            ) : last ? (
+              mode === 'booking' ? 'Request my session' : 'Send to the team'
             ) : (
-              <>
-                {last ? (mode === 'booking' ? 'Request my session' : 'Send to the team') : 'Next'}
-                <ArrowRight className="h-[18px] w-[18px] transition-transform group-hover:translate-x-0.5" />
-              </>
+              'Next'
             )}
           </button>
         </div>
-        <p className="mt-4 text-center text-[12.5px] text-neutral-medium-gray">
+        <p className="mt-6 text-[13px] leading-[1.5] text-body">
           A real person reads every answer. We only use your details to reply to you. See our{' '}
-          <a href="/privacy" className="underline">
+          <a href="/privacy" className="underline underline-offset-2 hover:text-ink">
             privacy policy
           </a>
           .

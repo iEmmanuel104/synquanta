@@ -1,0 +1,72 @@
+/* Terms / Privacy template (design frames D4SmN / BDhjg). */
+
+/* Document prose. Sizes follow the design: 17/1.7 on desktop, 15/1.7 on phones. */
+.lg-prose {
+  color: var(--color-body);
+  font-size: 15px;
+  line-height: 1.7;
+}
+@media (min-width: 1024px) {
+  .lg-prose { font-size: 17px; }
+}
+.lg-prose > * + * { margin-top: 12px; }
+.lg-prose h3 {
+  margin-top: 20px;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--color-ink);
+}
+@media (min-width: 1024px) {
+  .lg-prose h3 { font-size: 18px; }
+}
+.lg-prose ul { display: flex; flex-direction: column; gap: 12px; }
+.lg-prose li::before { content: '\2022'; margin-right: 0.6em; }
+.lg-prose strong { font-weight: 500; color: inherit; }
+.lg-prose a {
+  color: var(--color-ink);
+  text-decoration: underline;
+  text-decoration-color: var(--color-mint);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  transition: text-decoration-color 150ms;
+}
+.lg-prose a:hover { text-decoration-color: currentColor; }
+.lg-prose code {
+  font-family: var(--font-mono);
+  font-size: 0.88em;
+  padding: 1px 5px;
+  border-radius: 6px;
+  background: var(--color-surface-2);
+  color: var(--color-ink);
+}
+
+/* The plain-English sentence for the section being read gets a mint marker
+   that sweeps in (240ms). Reduced motion: it appears at once. */
+.lg-mark {
+  background-image: linear-gradient(var(--color-mint-soft), var(--color-mint-soft));
+  background-repeat: no-repeat;
+  background-size: 0% 100%;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  border-radius: 3px;
+  transition: background-size 240ms var(--ease-sq);
+}
+.lg-mark[data-on] { background-size: 100% 100%; }
+
+/* Swapping line under the mobile contents pill: new line slides in. */
+@keyframes lg-swap-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+.lg-swap { animation: lg-swap-in 240ms var(--ease-sq) both; }
+
+@media (prefers-reduced-motion: reduce) {
+  .lg-mark { transition: none; }
+  .lg-swap { animation: none; }
+  .lg-sheet, .lg-scrim { transition: none !important; }
+}
+
+@media print {
+  .lg-noprint { display: none !important; }
+}

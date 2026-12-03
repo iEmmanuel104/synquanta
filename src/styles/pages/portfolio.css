@@ -1,0 +1,26 @@
+/* Portfolio page: things Tailwind can't say neatly. */
+
+@media (min-width: 1024px) {
+  .pf-screen { height: var(--h); }
+}
+
+/* Card hover: lift 2px, sage edge, deeper shadow. Uses `translate` so it
+   composes with the GSAP transforms used by the fan-out and FLIP. */
+.pf-card {
+  transition: translate 300ms var(--ease-sq), box-shadow 300ms var(--ease-sq), border-color 300ms var(--ease-sq);
+}
+@media (hover: hover) {
+  .pf-card:hover {
+    translate: 0 -2px;
+    border-color: #52b788;
+    box-shadow: 0 0 0 0.5px #52b788, 0 24px 48px rgba(16, 40, 29, 0.13);
+  }
+}
+
+/* Filter pills scroll sideways on mobile without a visible scrollbar. */
+.pf-filter-row { scrollbar-width: none; }
+.pf-filter-row::-webkit-scrollbar { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .pf-card { transition: none; }
+}

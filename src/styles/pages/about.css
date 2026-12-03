@@ -1,0 +1,8 @@
+/* About page. */
+
+/* Who-we-are line: an unfilled connector (static design: Design -> Build).
+   GSAP's inline transform takes over when motion runs. */
+.who-fill[data-off] { transform: scaleY(0); }
+@media (min-width: 1024px) {
+  .who-fill[data-off] { transform: scaleX(0); }
+}

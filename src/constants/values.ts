@@ -13,7 +13,7 @@ export const values: Value[] = [
     icon: 'Shield',
     title: 'Security is not a phase',
     description:
-      'Auth, data handling and access control get designed in at the start. Retrofitting them costs more and works less well.',
+      'Auth, data handling and access control get designed in at the start. Retrofitting them later costs more and protects less.',
   },
   {
     id: 'quality',
@@ -27,7 +27,7 @@ export const values: Value[] = [
     icon: 'Users',
     title: 'You see it every week',
     description:
-      'No black box. You get something to click through while there is still time to change your mind about it.',
+      'No black box. You get something to click through while there is still time to change your mind.',
   },
   {
     id: 'sustainability',

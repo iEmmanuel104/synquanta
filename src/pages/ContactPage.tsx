@@ -1,7 +1,6 @@
-import { PageHero } from '../components/ui';
-import { Contact } from '../components/sections';
 import { Seo } from '../components/Seo';
 import { breadcrumb } from '../lib/structuredData';
+import { ContactSplit } from '../components/pages/contact/ContactSplit';
 
 export const ContactPage = () => {
   return (
@@ -15,13 +14,7 @@ export const ContactPage = () => {
           { name: 'Contact', path: '/contact' },
         ])}
       />
-      <PageHero
-        eyebrow="Let's talk"
-        title="Tell us about your business"
-        subtitle="Share a few details about what you're building. You'll get back a written plan and a price, and a real person will have read it."
-        image="/images/contact-texture.jpg"
-      />
-      <Contact hideHeading />
+      <ContactSplit />
     </>
   );
 };

@@ -39,12 +39,15 @@ interface GlobeProps {
   /** Marker set to plot — defaults to the full city list. */
   cities?: GlobeCity[];
   ariaLabel?: string;
+  /** Called once the WebGL globe has been created (used to hide a poster). */
+  onReady?: () => void;
 }
 
 export const Globe = ({
   className,
   cities = GLOBE_CITIES,
   ariaLabel = 'Interactive spinning globe of the places we build for',
+  onReady,
 }: GlobeProps) => {
   const [containerRef, seen] = useInView(0.12);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -52,6 +55,9 @@ export const Globe = ({
   const drag = useRef(0); // accumulated drag rotation (radians)
   const pointerStart = useRef<number | null>(null);
   const dragBase = useRef(0);
+  // Latest onReady without re-creating the globe when the callback identity changes.
+  const onReadyRef = useRef(onReady);
+  onReadyRef.current = onReady;
 
   const baseMarkers = useMemo<PulseMarker[]>(
     () =>
@@ -113,6 +119,8 @@ export const Globe = ({
         glowColor: SAGE,
         markers: initialMarkers,
       });
+
+      onReadyRef.current?.();
 
       const ro = new ResizeObserver(() => {
         w = container.offsetWidth || w;

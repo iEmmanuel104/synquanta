@@ -26,16 +26,17 @@
          pages don't carry duplicate/homepage-only social tags. -->
 
     <!-- Fonts — self-hosted woff2 (declared in src/styles/fonts.css). Preload
-         the above-the-fold faces (body Inter + Clash Display 600 headline) so
-         text paints without a render-blocking external stylesheet round-trip. -->
-    <link rel="preload" href="/fonts/inter.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href="/fonts/clash-display-600.woff2" as="font" type="font/woff2" crossorigin />
+         Geist (variable; every heading and body face) so text paints without
+         waiting for the stylesheet to discover it. -->
+    <link rel="preload" href="/fonts/geist-variable.woff2" as="font" type="font/woff2" crossorigin />
 
     <!-- Home hero (LCP) — fetch in parallel with the JS bundle instead of
          waiting for React to mount and discover it. webp (not avif): Safari
-         decodes webp markedly faster. Costs 68KB on direct inner-page entries;
-         the home route is the overwhelming entry point. -->
-    <link rel="preload" href="/images/hero-abstract.webp" as="image" type="image/webp" fetchpriority="high" />
+         decodes webp markedly faster. One file per breakpoint, matching the
+         <picture> in HomeHero.tsx. Costs 69–117KB on direct inner-page
+         entries; the home route is the overwhelming entry point. -->
+    <link rel="preload" href="/r2/hero.webp" as="image" type="image/webp" media="(min-width: 1024px)" fetchpriority="high" />
+    <link rel="preload" href="/r2/hero-mobile.webp" as="image" type="image/webp" media="(max-width: 1023px)" fetchpriority="high" />
 
     <!-- Canonical is set per-route by Seo.tsx (react-helmet-async). -->
 
@@ -106,7 +107,16 @@
         background-color: #1b4332;
       }
       #root:not(:empty) ~ #sq-boot { display: none; }
+      /* Hero intros: elements marked [data-intro] stay hidden from first paint
+         of the prerendered HTML until React has mounted and GSAP has set their
+         start state (App adds .sq-intro-done), so they never flash in, vanish,
+         then animate. 4s fallback in case the bundle never runs. */
+      html.js:not(.sq-intro-done) [data-intro] { visibility: hidden; }
     </style>
+    <script>
+      document.documentElement.classList.add('js');
+      setTimeout(function () { document.documentElement.classList.add('sq-intro-done'); }, 4000);
+    </script>
   </head>
   <body>
     <!-- Meta Pixel — no-JS fallback only. The pixel itself is initialised from
