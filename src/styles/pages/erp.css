@@ -1,0 +1,63 @@
+/* /erp page: the bits Tailwind can't express. */
+
+/* Hero photo overlay (night green, darker towards the bottom). */
+.erp-hero-shade {
+  background: linear-gradient(180deg, rgba(16, 40, 29, 0.5) 0%, rgba(16, 40, 29, 0.7) 45%, rgba(16, 40, 29, 0.95) 100%);
+}
+.erp-scroll-line {
+  background: linear-gradient(180deg, #ffffff 0%, rgba(255, 255, 255, 0) 100%);
+}
+
+/* Country picker (shared CountrySelect) restyled to the intake fields. */
+.erp-country > div { gap: 8px; margin-bottom: 24px; }
+.erp-country > div > span:first-child { font-size: 14px; font-weight: 500; color: var(--color-ink); }
+.erp-country > div > span:first-child > span { color: var(--color-body); font-weight: 400; }
+.erp-country > div > button {
+  min-height: 52px;
+  border-radius: 14px;
+  border: 1px solid var(--color-line);
+  background: #fff;
+  padding: 0 16px;
+  font-size: 15px;
+  color: var(--color-ink);
+}
+.erp-country > div > button:focus-visible { border-color: var(--color-sage-bright); box-shadow: 0 0 0 4px rgba(149, 213, 178, 0.3); }
+.erp-country > div > button > span.text-neutral-light-gray { color: #8a9a90; }
+.erp-country > div > button svg { width: 18px; height: 18px; color: var(--color-body); }
+.erp-country > div > div { border-radius: 14px; border-color: var(--color-line); }
+
+/* Selected chip: the check draws in. */
+@media (prefers-reduced-motion: no-preference) {
+  .erp-check path,
+  .erp-check polyline {
+    stroke-dasharray: 24;
+    animation: erp-check-draw 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+}
+@keyframes erp-check-draw {
+  from { stroke-dashoffset: 24; }
+  to { stroke-dashoffset: 0; }
+}
+
+/* Pain card icons: a small loop on hover (layers shuffle, eye blinks, person nods, copy duplicates). */
+@media (prefers-reduced-motion: no-preference) {
+  .erp-pain:hover .erp-ico-layers { animation: erp-shuffle 900ms ease-in-out infinite; }
+  .erp-pain:hover .erp-ico-eye { animation: erp-blink 1400ms ease-in-out infinite; transform-origin: 50% 50%; }
+  .erp-pain:hover .erp-ico-user { animation: erp-nod 1100ms ease-in-out infinite; transform-origin: 50% 90%; }
+  .erp-pain:hover .erp-ico-copy { animation: erp-dup 1000ms ease-in-out infinite; }
+}
+@keyframes erp-shuffle { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+@keyframes erp-blink { 0%, 40%, 100% { transform: scaleY(1); } 45%, 55% { transform: scaleY(0.1); } }
+@keyframes erp-nod { 0%, 100% { transform: rotate(0); } 30% { transform: rotate(-8deg); } 60% { transform: rotate(6deg); } }
+@keyframes erp-dup { 0%, 100% { transform: translate(0, 0); } 50% { transform: translate(2px, 2px); } }
+
+/* City lights twinkle (decorative dots over the hero photo). */
+.erp-twinkle {
+  position: absolute;
+  width: 3px;
+  height: 3px;
+  border-radius: 999px;
+  background: #ffe9b8;
+  box-shadow: 0 0 6px 1px rgba(255, 220, 150, 0.6);
+  opacity: 0;
+}
