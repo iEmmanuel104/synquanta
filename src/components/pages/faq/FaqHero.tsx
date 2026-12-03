@@ -105,7 +105,7 @@ export const FaqHero = ({ query, setQuery, matchCount }: FaqHeroProps) => {
           <h1
             data-title
             data-intro
-            className=" text-[44px] font-normal leading-none tracking-[-2.2px] text-ink lg:text-[88px] lg:leading-[0.98] lg:tracking-[-4.6px]"
+            className="text-[44px] font-normal leading-none tracking-[-2.2px] text-ink lg:text-[88px] lg:leading-[0.98] lg:tracking-[-4.6px]"
           >
             What do you <br className="max-lg:hidden" />
             want to know?

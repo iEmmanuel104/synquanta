@@ -80,7 +80,7 @@ export const Closing = ({
           className="pointer-events-none absolute left-1/2 top-[60%] h-[130%] w-full -translate-x-1/2 -translate-y-1/2"
           style={{ background: 'radial-gradient(closest-side, #95D5B2 0%, rgba(149,213,178,0) 100%)' }}
         />
-        <h2 data-closing-title className="relative text-[34px] leading-[1.08] tracking-[-1.7px] text-ink lg:text-[64px] lg:leading-[1.05] lg:tracking-[-3.2px]">
+        <h2 data-closing-title className="relative lg:-mx-6 text-[34px] leading-[1.08] tracking-[-1.7px] text-ink lg:text-[64px] lg:leading-[1.05] lg:tracking-[-3.2px]">
           {title}
         </h2>
         <p className="relative max-w-[600px] text-base leading-[1.5] text-body lg:text-xl">{text}</p>
