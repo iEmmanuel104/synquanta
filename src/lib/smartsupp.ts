@@ -63,12 +63,39 @@ const load = () => {
   s.async = true;
   s.src = 'https://www.smartsuppchat.com/loader.js?';
   document.head.appendChild(s);
+  brandMessenger();
 };
+
+/*
+ * Smartsupp signs its automatic messages with a stock bot icon, and the free
+ * plan has no setting for it. Its messenger is a same-origin iframe on our
+ * page, so a style rule there swaps the icon for our avatar. The frame can be
+ * rebuilt, so the rule is re-added when it goes missing. Like askInChat this
+ * relies on Smartsupp's internal test ids; if they change, the stock icon
+ * simply shows again.
+ */
+const BRAND_STYLE_ID = 'sq-brand';
+function brandMessenger() {
+  const css = `[data-testid="avatarBot"]{background:#1B4332 url("${window.location.origin}/brand-kit/orbit-atom-avatar.svg") center/cover no-repeat!important;border-radius:999px!important;overflow:hidden}[data-testid="avatarBot"]>*{opacity:0!important}`;
+  window.setInterval(() => {
+    let doc: Document | null = null;
+    try {
+      doc = (document.getElementById('widgetMessengerFrame') as HTMLIFrameElement | null)?.contentDocument ?? null;
+    } catch {
+      return;
+    }
+    if (!doc?.head || doc.getElementById(BRAND_STYLE_ID)) return;
+    const style = doc.createElement('style');
+    style.id = BRAND_STYLE_ID;
+    style.textContent = css;
+    doc.head.appendChild(style);
+  }, 1500);
+}
 
 /*
  * The site's own Quick answers widget (components/site/QuickAnswers.tsx) is
  * the chat entry point, so Smartsupp's launcher button stays hidden
- * (html:not(.sq-chat-live) #chat-application, in styles/quick-answers.css)
+ * (html:not(.sq-chat-live) #smartsupp-widget-container, in styles/quick-answers.css)
  * until a visitor actually opens a chat. From then on, for the rest of that
  * browser session, Smartsupp's own button shows so they can get back to the
  * conversation.
