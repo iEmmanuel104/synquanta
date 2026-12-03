@@ -7,6 +7,7 @@ import './styles/index.css'
 import { initPostHog } from './lib/posthog'
 import { initFacebookPixel } from './lib/facebook-pixel'
 import { captureBoot } from './motion/boot'
+import { initSmartsupp } from './lib/smartsupp'
 
 // Deliberately client-render (createRoot) OVER the prerendered HTML rather than
 // hydrateRoot. This is a framer-motion-heavy site (AnimatedText/FadeIn/grid),
@@ -34,6 +35,9 @@ createRoot(document.getElementById('root')!).render(
 // deferring — the first $pageview is queued by capturePageview(), and fbq's own
 // stub queues anything fired before fbevents.js lands.
 if (typeof window !== 'undefined') {
+  // Live chat: loads on first interaction or 6s after page load (lib/smartsupp.ts).
+  initSmartsupp()
+
   const ric =
     window.requestIdleCallback ?? ((cb: () => void) => window.setTimeout(cb, 2000))
   ric(() => {

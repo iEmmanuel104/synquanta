@@ -5,7 +5,7 @@
 }
 
 /* Card hover: lift 2px, sage edge, deeper shadow. Uses `translate` so it
-   composes with the GSAP transforms used by the fan-out and FLIP. */
+   composes with the GSAP transforms used by the fan-out. */
 .pf-card {
   transition: translate 300ms var(--ease-sq), box-shadow 300ms var(--ease-sq), border-color 300ms var(--ease-sq);
 }
@@ -16,10 +16,6 @@
     box-shadow: 0 0 0 0.5px #52b788, 0 24px 48px rgba(16, 40, 29, 0.13);
   }
 }
-
-/* Filter pills scroll sideways on mobile without a visible scrollbar. */
-.pf-filter-row { scrollbar-width: none; }
-.pf-filter-row::-webkit-scrollbar { display: none; }
 
 @media (prefers-reduced-motion: reduce) {
   .pf-card { transition: none; }
