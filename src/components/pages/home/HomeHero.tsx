@@ -3,13 +3,15 @@ import { Link } from 'react-router-dom';
 import { gsap, MQ, T, useGSAP } from '../../../motion/gsap';
 import { revealLines } from '../../../motion/reveal';
 import { onPageEnter } from '../../../motion/pageEnter';
+import { HeroLoop } from './HeroLoop';
 
 /**
  * Hero: the landscape under the transparent header (the header is global).
  * Motion: headline lines rise on load, then the CTAs. On desktop the hero pins
  * while the explainer sheet rises over it and the camera pushes into the hills
- * (scale 1 → 1.25, scrubbed). Mobile: no pin, the still image drifts slower than
- * the sheet. Reduced motion: still image, no pin.
+ * (scale 1 → 1.25, scrubbed). Mobile: no pin, the landscape drifts slower than
+ * the sheet. The landscape itself loops (grass in the wind, clouds) once the
+ * page has loaded: see HeroLoop. Reduced motion: still image, no pin.
  */
 export const HomeHero = () => {
   const root = useRef<HTMLElement>(null);
@@ -87,6 +89,7 @@ export const HomeHero = () => {
             className="absolute inset-0 h-full w-full object-cover object-bottom lg:object-center"
           />
         </picture>
+        <HeroLoop />
         {/* Mobile wash so the copy reads over the sky. */}
         <div
           className="absolute inset-0 lg:hidden"

@@ -68,3 +68,7 @@
   .home-dot,
   .home-pulse { animation: none !important; }
 }
+
+/* Hero loop: hidden until it is actually playing, then fades in over the still. */
+.home-hero-loop { opacity: 0; transition: opacity 0.8s ease; }
+.home-hero-loop.is-playing { opacity: 1; }
