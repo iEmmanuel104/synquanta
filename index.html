@@ -106,7 +106,16 @@
         background-color: #1b4332;
       }
       #root:not(:empty) ~ #sq-boot { display: none; }
+      /* Hero intros: elements marked [data-intro] stay hidden from first paint
+         of the prerendered HTML until React has mounted and GSAP has set their
+         start state (App adds .sq-intro-done), so they never flash in, vanish,
+         then animate. 4s fallback in case the bundle never runs. */
+      html.js:not(.sq-intro-done) [data-intro] { visibility: hidden; }
     </style>
+    <script>
+      document.documentElement.classList.add('js');
+      setTimeout(function () { document.documentElement.classList.add('sq-intro-done'); }, 4000);
+    </script>
   </head>
   <body>
     <!-- Meta Pixel — no-JS fallback only. The pixel itself is initialised from

@@ -99,6 +99,10 @@ function MainContent({ children }: { children: React.ReactNode }) {
 }
 
 function App() {
+  // Children's layout effects (GSAP start states) have run by now: show intros.
+  useEffect(() => {
+    document.documentElement.classList.add('sq-intro-done');
+  }, []);
   return (
     <LazyMotion features={domAnimation} strict>
       <MotionConfig reducedMotion="user">
