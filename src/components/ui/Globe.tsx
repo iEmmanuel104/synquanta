@@ -55,6 +55,9 @@ export const Globe = ({
   const drag = useRef(0); // accumulated drag rotation (radians)
   const pointerStart = useRef<number | null>(null);
   const dragBase = useRef(0);
+  // Latest onReady without re-creating the globe when the callback identity changes.
+  const onReadyRef = useRef(onReady);
+  onReadyRef.current = onReady;
 
   const baseMarkers = useMemo<PulseMarker[]>(
     () =>
@@ -117,7 +120,7 @@ export const Globe = ({
         markers: initialMarkers,
       });
 
-      onReady?.();
+      onReadyRef.current?.();
 
       const ro = new ResizeObserver(() => {
         w = container.offsetWidth || w;

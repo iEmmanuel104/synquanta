@@ -1,5 +1,4 @@
 import { useEffect } from 'react';
-import { LazyMotion, MotionConfig, domAnimation } from 'framer-motion';
 import { Routes, Route, useLocation } from 'react-router-dom';
 import { Header } from './components/site/Header';
 import { Footer } from './components/site/Footer';
@@ -104,8 +103,6 @@ function App() {
     document.documentElement.classList.add('sq-intro-done');
   }, []);
   return (
-    <LazyMotion features={domAnimation} strict>
-      <MotionConfig reducedMotion="user">
       <SmoothScroll>
       <div className="min-h-screen">
         <ScrollManager />
@@ -131,6 +128,10 @@ function App() {
                 the ROUTES entry in entry-prerender.tsx, public/sitemap.xml and
                 scripts/indexnow.mjs. */}
             {/* <Route path="/hvac" element={<HvacPage />} /> */}
+            {/* The hvac pages still animate with framer-motion's `m` components,
+                which need a <LazyMotion features={domAnimation}> ancestor. The
+                redesign removed the app-wide one, so wrap these routes in it
+                (or port them to GSAP) when relaunching. */}
             {/* The site's own legal pages. Scoped to this website only. */}
             <Route path="/terms" element={<TermsPage />} />
             <Route path="/privacy" element={<PrivacyPage />} />
@@ -149,8 +150,6 @@ function App() {
         <Footer />
       </div>
       </SmoothScroll>
-      </MotionConfig>
-    </LazyMotion>
   );
 }
 

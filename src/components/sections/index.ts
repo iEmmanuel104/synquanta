@@ -1,12 +1,5 @@
-export { Hero } from './Hero';
-export { Services } from './Services';
-export { WelcomeBand } from './WelcomeBand';
-export { Values } from './Values';
-export { CallToAction } from './CallToAction';
-export { Contact } from './Contact';
+// The redesign replaced the old page sections (src/components/pages/*).
+// What remains: the ERP intake (used by the ERP page) and the hidden
+// AI Receptionist band, kept for its relaunch.
 export { ErpIntake } from './ErpIntake';
-export { ServicesTeaser } from './ServicesTeaser';
 export { Flagship } from './Flagship';
-export { RecentWork } from './RecentWork';
-export { GlobalReach } from './GlobalReach';
-export { PortfolioGrid } from './PortfolioGrid';
