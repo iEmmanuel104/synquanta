@@ -43,10 +43,14 @@ See `SEO.md` for the SEO/analytics setup and what still needs doing manually.
 
 ## Notes
 
-- Hosting config: `functions/_middleware.ts` (apex → `www` 301), `functions/api/contact.ts`
+- Hosting config: `functions/_middleware.ts` (apex → `www` 301, plus the security headers from
+  `security-headers.json`: CSP, HSTS, X-Frame-Options), `functions/api/contact.ts`
   (contact form), `public/_headers` (cache), `public/_redirects`, `public/_routes.json`.
   DNS for synquanta.com is on Cloudflare (moved from Namecheap/Vercel 2026-11-13).
 - Build-time prerendering is deliberate; route-level code splitting was
   deliberately **avoided** — don't reintroduce it without re-measuring mobile
   critical JS.
+- The CSP allows inline scripts by sha256 only. Change an inline `<script>` in `index.html` and
+  `npm run build` fails (`scripts/check-csp.mjs`) until you put the new hash it prints into
+  `security-headers.json`. A new third-party host also needs adding there.
 - `documents/` is gitignored (confidential client bid docs).

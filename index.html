@@ -112,9 +112,25 @@
          start state (App adds .sq-intro-done), so they never flash in, vanish,
          then animate. 4s fallback in case the bundle never runs. */
       html.js:not(.sq-intro-done) [data-intro] { visibility: hidden; }
+      /* Home hero first load: [data-boot] elements play their entrance in pure
+         CSS from first paint, so the text doesn't wait for the bundle (LCP).
+         main.tsx drops .sq-boot before React renders and the hero's GSAP
+         timeline continues from the same point (src/motion/boot.ts). */
+      /* Start at 0.01, not 0: Chrome skips opacity-0 elements as LCP
+         candidates, so the h1 would only count once React re-renders it. The
+         h1 fades without moving, so its size matches React's copy and LCP
+         stays at first paint. */
+      @keyframes sq-boot-rise { from { opacity: 0.01; transform: translateY(16px); } }
+      @keyframes sq-boot-fade { from { opacity: 0.01; } }
+      @media (prefers-reduced-motion: no-preference) {
+        html.sq-boot [data-boot] { animation: sq-boot-rise 0.7s cubic-bezier(0.22, 1, 0.36, 1) var(--boot-delay, 0s) both; }
+        html.sq-boot h1[data-boot] { animation-name: sq-boot-fade; }
+      }
     </style>
+    <!-- If this script changes, its sha256 in security-headers.json (CSP) must
+         change too: scripts/check-csp.mjs fails the build when they don't match. -->
     <script>
-      document.documentElement.classList.add('js');
+      document.documentElement.classList.add('js', 'sq-boot');
       setTimeout(function () { document.documentElement.classList.add('sq-intro-done'); }, 4000);
     </script>
   </head>

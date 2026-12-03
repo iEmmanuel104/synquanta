@@ -4,6 +4,7 @@ import { gsap, MQ, T, useGSAP } from '../../../motion/gsap';
 import { revealLines } from '../../../motion/reveal';
 import { onPageEnter } from '../../../motion/pageEnter';
 import { HeroLoop } from './HeroLoop';
+import { takeBoot } from '../../../motion/boot';
 
 /**
  * Hero: the landscape under the transparent header (the header is global).
@@ -13,6 +14,9 @@ import { HeroLoop } from './HeroLoop';
  * the sheet. The landscape itself loops (grass in the wind, clouds) once the
  * page has loaded: see HeroLoop. Reduced motion: still image, no pin.
  */
+// End of the first-load entrance: last [data-boot] delay (.77s) + T.reveal.
+const BOOT_END = 0.77 + T.reveal;
+
 export const HomeHero = () => {
   const root = useRef<HTMLElement>(null);
   const media = useRef<HTMLDivElement>(null);
@@ -25,6 +29,22 @@ export const HomeHero = () => {
         const h1 = el.querySelector('h1')!;
         const after = el.querySelectorAll('[data-hero-after]');
         const eyebrow = el.querySelector('[data-hero-eyebrow]');
+
+        // First load: the CSS entrance (index.html, [data-boot]) has been
+        // playing since first paint. Carry on from the same point instead of
+        // starting over, or do nothing if it already finished.
+        const boot = takeBoot();
+        if (boot !== null) {
+          if (boot >= BOOT_END) return;
+          const tl = gsap.timeline();
+          // Same values as the CSS keyframes in index.html.
+          tl.fromTo(eyebrow, { opacity: 0.01, y: 16 }, { opacity: 1, y: 0, duration: T.reveal }, 0)
+            .fromTo(h1, { opacity: 0.01 }, { opacity: 1, duration: T.reveal }, 0.12)
+            .fromTo(after, { opacity: 0.01, y: 16 }, { opacity: 1, y: 0, duration: T.reveal, stagger: 0.11 }, 0.55);
+          tl.seek(boot);
+          return;
+        }
+
         gsap.set([eyebrow, ...after], { autoAlpha: 0, y: 16 });
         gsap.set(h1, { autoAlpha: 0 });
         let split: ReturnType<typeof revealLines> | undefined;
@@ -98,26 +118,29 @@ export const HomeHero = () => {
       </div>
 
       <div className="relative mx-auto flex max-w-[1440px] flex-col px-5 pt-[120px] lg:items-center lg:px-24 lg:pt-[191px] lg:text-center">
-        <p data-hero-eyebrow data-intro className="text-sm font-medium text-ink/75 lg:text-[15px]">
+        <p data-hero-eyebrow data-boot className="text-sm font-medium text-ink/75 lg:text-[15px]">
           A research-led product studio
         </p>
         <h1
           id="home-hero-title"
-          data-intro
+          data-boot
+          style={{ ['--boot-delay' as string]: '0.12s' }}
           className="mt-[18px] max-w-[300px] text-[48px] font-normal leading-[1.02] tracking-[-2.4px] text-ink lg:mt-6 lg:max-w-none lg:text-[104px] lg:leading-none lg:tracking-[-5.2px]"
         >
           We bring ideas to life.
         </h1>
         <p
           data-hero-after
-          data-intro
+          data-boot
+          style={{ ['--boot-delay' as string]: '0.55s' }}
           className="mt-[18px] max-w-[350px] text-[17px] leading-[1.5] text-[#2E4A3C] lg:mt-6 lg:max-w-[600px] lg:text-xl"
         >
           We design platforms, build web &amp; mobile products, and help startups go from first sketch to launch — researched first, then engineered to last.
         </p>
         <div
           data-hero-after
-          data-intro
+          data-boot
+          style={{ ['--boot-delay' as string]: '0.66s' }}
           className="mt-[18px] flex flex-col gap-3 pt-2 lg:mt-6 lg:flex-row lg:items-center lg:gap-7"
         >
           <Link
@@ -143,7 +166,8 @@ export const HomeHero = () => {
 
       <div
         data-hero-after
-        data-intro
+        data-boot
+        style={{ ['--boot-delay' as string]: '0.77s' }}
         aria-hidden="true"
         className="absolute bottom-11 left-1/2 flex -translate-x-1/2 flex-col items-center gap-2 lg:bottom-[59px] lg:gap-2.5"
       >
