@@ -2,8 +2,8 @@
  * Smartsupp live chat.
  *
  * The widget is ~200KB of third-party script plus a websocket, so it never
- * competes with the page itself: it loads on the visitor's first scroll, tap
- * or key press, or 6s after the page has loaded, whichever comes first.
+ * competes with the page itself: it loads only when a visitor opens the Quick
+ * answers panel or a chat (see initSmartsupp below).
  *
  * Styling: the colour and position are set here. The button style, greeting,
  * operator name and avatar live in the Smartsupp dashboard (Settings > Chat
@@ -65,28 +65,93 @@ const load = () => {
   document.head.appendChild(s);
 };
 
-/** Load the chat widget on first interaction, or 6s after the page load. */
+/*
+ * The site's own Quick answers widget (components/site/QuickAnswers.tsx) is
+ * the chat entry point, so Smartsupp's launcher button stays hidden
+ * (html:not(.sq-chat-live) #chat-application, in styles/quick-answers.css)
+ * until a visitor actually opens a chat. From then on, for the rest of that
+ * browser session, Smartsupp's own button shows so they can get back to the
+ * conversation.
+ */
+const LIVE_KEY = 'sq-chat-live';
+export const CHAT_LIVE_EVENT = 'sq-chat-live';
+
+export function isChatLive() {
+  if (typeof window === 'undefined') return false;
+  try {
+    return sessionStorage.getItem(LIVE_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Load the widget script only when someone might chat: on start-up for a
+ * session that already chatted, otherwise when the Quick answers panel opens
+ * (preloadSmartsupp) or a chat is opened.
+ */
 export function initSmartsupp() {
   if (typeof window === 'undefined' || !KEY) return;
-
-  const events = ['pointerdown', 'keydown', 'scroll', 'touchstart'] as const;
-  let timer: number | undefined;
-  const go = () => {
-    events.forEach((e) => window.removeEventListener(e, go));
-    if (timer) window.clearTimeout(timer);
+  if (isChatLive()) {
+    document.documentElement.classList.add('sq-chat-live');
     load();
-  };
-  events.forEach((e) => window.addEventListener(e, go, { once: true, passive: true }));
+  }
+}
 
-  const afterLoad = () => {
-    timer = window.setTimeout(go, 6000);
+/** Warm the widget up (script + websocket) without showing anything. */
+export function preloadSmartsupp() {
+  if (typeof window !== 'undefined') load();
+}
+
+/**
+ * Open the chat and send `text` as the visitor's message.
+ *
+ * Smartsupp's own way to do this (smartsupp('chat:send')) is an Expert-plan
+ * feature and does nothing on Free, so this types into the chat box the way a
+ * visitor would: its messenger is a same-origin iframe on our page. These are
+ * Smartsupp's internal test ids, not a public API. If they change, the text
+ * stays typed (or the chat just opens) and the visitor sends it themselves.
+ * Set window.__sqChatDry = true to type without sending (local testing).
+ */
+export function askInChat(text: string) {
+  openSmartsupp();
+  const started = Date.now();
+  const tick = () => {
+    const frame = document.getElementById('widgetMessengerFrame') as HTMLIFrameElement | null;
+    let doc: Document | null = null;
+    try {
+      doc = frame?.contentDocument ?? null;
+    } catch {
+      return; // not same-origin any more: leave the chat open
+    }
+    const box = doc?.querySelector<HTMLTextAreaElement>('textarea[data-testid="textarea"]');
+    if (!box || !frame?.contentWindow) {
+      if (Date.now() - started < 10000) window.setTimeout(tick, 200);
+      return;
+    }
+    const win = frame.contentWindow as Window & typeof globalThis;
+    Object.getOwnPropertyDescriptor(win.HTMLTextAreaElement.prototype, 'value')?.set?.call(box, text);
+    box.dispatchEvent(new win.Event('input', { bubbles: true }));
+    if ((window as Window & { __sqChatDry?: boolean }).__sqChatDry) return;
+    const send = (tries: number) => {
+      const btn = doc?.querySelector<HTMLButtonElement>('button[data-testid="buttonSend"]');
+      if (btn && btn.getAttribute('aria-disabled') !== 'true' && !btn.disabled) btn.click();
+      else if (tries > 0) window.setTimeout(() => send(tries - 1), 150);
+    };
+    window.setTimeout(() => send(15), 150);
   };
-  if (document.readyState === 'complete') afterLoad();
-  else window.addEventListener('load', afterLoad, { once: true });
+  window.setTimeout(tick, 300);
 }
 
 /** Open the chat window (loads the widget first if it hasn't yet). */
 export function openSmartsupp() {
+  try {
+    sessionStorage.setItem(LIVE_KEY, '1');
+  } catch {
+    /* storage blocked: the launcher shows for this page only */
+  }
+  document.documentElement.classList.add('sq-chat-live');
+  window.dispatchEvent(new Event(CHAT_LIVE_EVENT));
   load();
   window.smartsupp?.('chat:open');
 }

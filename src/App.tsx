@@ -3,6 +3,7 @@ import { useEffect } from 'react';
 import { Routes, Route, useLocation } from 'react-router-dom';
 import { Header } from './components/site/Header';
 import { Footer } from './components/site/Footer';
+import { QuickAnswers } from './components/site/QuickAnswers';
 import { SmoothScroll } from './motion/SmoothScroll';
 import { PageTransition } from './motion/PageTransition';
 import { capturePageview } from './lib/posthog';
@@ -151,6 +152,7 @@ function App() {
         </MainContent>
         </div>
         <Footer />
+        <QuickAnswers />
       </div>
       </SmoothScroll>
   );

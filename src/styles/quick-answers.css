@@ -1,0 +1,241 @@
+/* Quick answers (components/site/QuickAnswers.tsx): the site's chat entry
+   point. Its Chat button sits where Smartsupp's used to (20px from the corner);
+   the teaser and panel sit above it: 20px + 56px button + 16px gap. */
+
+/* Smartsupp's own launcher stays hidden until a visitor opens a chat
+   (lib/smartsupp.ts adds .sq-chat-live). */
+html:not(.sq-chat-live) #smartsupp-widget-container,
+html:not(.sq-chat-live) #chat-application {
+  visibility: hidden !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+.qa-launcher {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 62;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 10px 10px 20px;
+  border-radius: 999px;
+  background: var(--color-ink);
+  color: #fff;
+  font-family: var(--font-sans);
+  font-size: 16px;
+  font-weight: 500;
+  cursor: pointer;
+  box-shadow: 0 10px 30px rgb(16 40 29 / 0.25);
+  transition: transform 200ms var(--ease-sq), background 160ms;
+}
+.qa-launcher:hover { transform: translateY(-2px); background: var(--color-night); }
+.qa-launcher.qa-arrive { animation: qa-arrive 900ms var(--qa-spring) 450ms both; }
+.qa-launcher.qa-arrive .qa-launcher-icon { animation: qa-spin 700ms cubic-bezier(.34, 1.56, .64, 1) 700ms both; }
+.qa-ic { position: absolute; inset: 0; display: grid; place-items: center; transition: opacity 250ms, transform 300ms var(--qa-back); }
+.qa-ic-x { opacity: 0; transform: rotate(-90deg); }
+.qa-launcher.is-open .qa-ic-chat { opacity: 0; transform: rotate(90deg); }
+.qa-launcher.is-open .qa-ic-x { opacity: 1; transform: rotate(0deg); }
+.qa-ring {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 61;
+  width: 112px;
+  height: 56px;
+  border-radius: 999px;
+  border: 2px solid var(--color-sage-bright);
+  pointer-events: none;
+  opacity: 0;
+  animation: qa-ring 1000ms ease-out 1050ms forwards;
+}
+.qa-launcher-icon {
+  position: relative;
+  width: 36px;
+  height: 36px;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  background: #fff;
+  color: var(--color-ink);
+}
+
+.qa-root {
+  --qa-bottom: 92px;
+  /* A soft spring (overshoots ~4%, settles) and a back-out for small pops. */
+  --qa-spring: linear(0, 0.006, 0.025 2.8%, 0.101 6.1%, 0.539 18.9%, 0.721 25.3%, 0.849 31.5%, 0.937 38.1%, 0.968 41.8%, 0.991 45.7%, 1.006 50.1%, 1.015 55%, 1.017 63.9%, 1.001 85.9%, 1);
+  --qa-back: cubic-bezier(.34, 1.56, .64, 1);
+  font-family: var(--font-sans);
+}
+
+.qa-avatar { border-radius: 999px; flex: none; display: block; }
+
+/* ---- Closed: teaser pill ---- */
+.qa-teaser-wrap {
+  position: fixed;
+  right: 20px;
+  bottom: var(--qa-bottom);
+  z-index: 60;
+  animation: qa-rise 320ms var(--ease-sq) both;
+}
+.qa-teaser {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 16px 8px 8px;
+  border-radius: 999px;
+  background: #fff;
+  border: 1px solid var(--color-line);
+  box-shadow: 0 16px 48px rgb(16 40 29 / 0.16);
+  color: var(--color-ink);
+  font-size: 15px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: transform 200ms var(--ease-sq), box-shadow 200ms var(--ease-sq);
+}
+.qa-teaser svg { color: var(--color-sage-bright); }
+.qa-teaser:hover { transform: translateY(-2px); box-shadow: 0 20px 52px rgb(16 40 29 / 0.2); }
+.qa-dismiss {
+  position: absolute;
+  top: -8px;
+  left: -8px;
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  background: var(--color-ink);
+  color: #fff;
+  opacity: 0;
+  transition: opacity 160ms;
+  cursor: pointer;
+}
+.qa-teaser-wrap:hover .qa-dismiss,
+.qa-teaser-wrap:focus-within .qa-dismiss { opacity: 1; }
+@media (hover: none) { .qa-dismiss { opacity: 1; } }
+
+/* ---- Open: panel ---- */
+.qa-scrim { display: none; }
+.qa-panel {
+  position: fixed;
+  right: 20px;
+  bottom: var(--qa-bottom);
+  z-index: 61;
+  width: 360px;
+  background: #fff;
+  border: 1px solid var(--color-line);
+  border-radius: 24px;
+  overflow: hidden;
+  box-shadow: 0 16px 48px rgb(16 40 29 / 0.16);
+  transform-origin: bottom right;
+  animation: qa-open 700ms var(--qa-spring) both;
+}
+.qa-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 18px 18px 18px 20px;
+  background: var(--color-ink);
+  color: #fff;
+}
+.qa-head-text { flex: 1; min-width: 0; }
+.qa-panel .qa-head .qa-avatar { animation: qa-pop 600ms var(--qa-back) 250ms both; }
+.qa-greet { display: flex; flex-wrap: wrap; gap: 0 .28em; margin: 0; font-size: 19px; font-weight: 500; line-height: 1.3; color: var(--color-ink); }
+.qa-word { display: inline-block; overflow: hidden; padding-bottom: 3px; }
+.qa-word > span { display: inline-block; animation: qa-word 550ms cubic-bezier(.16, 1, .3, 1) both; animation-delay: calc(400ms + var(--i, 0) * 60ms); }
+.qa-word > .qa-wave { transform-origin: 70% 80%; animation: qa-word 550ms cubic-bezier(.16, 1, .3, 1) 700ms both, qa-wave 900ms ease-in-out 850ms both; }
+.qa-title { font-size: 17px; font-weight: 500; line-height: 1.3; }
+.qa-sub { font-size: 13px; color: var(--color-mint); line-height: 1.3; }
+.qa-close { color: rgb(255 255 255 / 0.7); cursor: pointer; padding: 4px; border-radius: 999px; }
+.qa-close:hover { color: #fff; }
+
+.qa-body { display: flex; flex-direction: column; gap: 10px; padding: 20px 20px 8px; }
+.qa-intro { font-size: 15px; line-height: 1.45; color: var(--color-body); margin-bottom: 4px; animation: qa-in 450ms var(--ease-sq) 850ms both; }
+.qa-foot { animation: qa-in 450ms var(--ease-sq) 1550ms both; }
+.qa-chip {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  padding: 13px 16px;
+  border-radius: 16px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-line);
+  color: var(--color-ink);
+  font-size: 15px;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+  animation: qa-in 550ms var(--qa-spring) both;
+  animation-delay: calc(1050ms + var(--i, 0) * 90ms);
+  transition: border-color 160ms, background 160ms;
+}
+.qa-chip svg { color: var(--color-sage-bright); transition: transform 160ms var(--ease-sq); animation: qa-icon 400ms var(--ease-sq) both; animation-delay: calc(1250ms + var(--i, 0) * 90ms); }
+.qa-chip:active { transform: scale(.97); }
+.qa-chip:hover { border-color: var(--color-mint); background: var(--color-surface-2); }
+.qa-chip:hover svg { transform: translateX(3px); }
+
+.qa-foot { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 12px 20px 20px; }
+.qa-message {
+  display: flex; justify-content: center; align-items: center; gap: 10px;
+  width: 100%;
+  padding: 14px 20px;
+  border-radius: 999px;
+  background: var(--color-ink);
+  color: #fff;
+  font-size: 16px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 160ms;
+}
+.qa-message:hover { background: var(--color-night); }
+.qa-note { font-size: 12px; color: var(--color-body); }
+
+.qa-faqs { color: var(--color-forest); text-decoration: underline; text-underline-offset: 3px; }
+
+.qa-root :focus-visible { outline: 2px solid var(--color-sage-bright); outline-offset: 2px; }
+
+/* ---- Mobile: bottom sheet ---- */
+@media (max-width: 639px) {
+  .qa-teaser-wrap { right: 16px; }
+  .qa-teaser { font-size: 14px; }
+  .qa-scrim {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    background: rgb(16 40 29 / 0.5);
+    animation: qa-fade 200ms both;
+  }
+  /* A sheet that stops above Smartsupp's button: its iframe sits on top of
+     everything, so a full-bleed sheet would hide our footer behind it. */
+  .qa-panel {
+    right: 12px;
+    left: 12px;
+    width: auto;
+    animation: qa-sheet 300ms var(--ease-sq) both;
+  }
+}
+
+@keyframes qa-rise { from { opacity: 0; transform: translateY(12px); } }
+@keyframes qa-open { from { opacity: 0; transform: translateY(18px) scale(0.86); } }
+@keyframes qa-arrive { from { opacity: 0; transform: translateY(70px) scale(0.6); } }
+@keyframes qa-spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+@keyframes qa-ring { from { opacity: .9; transform: scale(1); } to { opacity: 0; transform: scale(1.55); } }
+@keyframes qa-pop { from { transform: scale(0); } }
+@keyframes qa-word { from { transform: translateY(140%); } }
+@keyframes qa-wave { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(18deg); } 50% { transform: rotate(-10deg); } 75% { transform: rotate(16deg); } }
+@keyframes qa-icon { from { opacity: 0; transform: translateX(-8px); } }
+@keyframes qa-in { from { opacity: 0; transform: translateY(6px); } }
+@keyframes qa-sheet { from { opacity: 0; transform: translateY(40px); } }
+@keyframes qa-fade { from { opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .qa-teaser-wrap, .qa-panel, .qa-view, .qa-chip, .qa-scrim, .qa-intro, .qa-foot,
+  .qa-launcher.qa-arrive, .qa-panel .qa-head .qa-avatar { animation: qa-fade 150ms both; }
+  .qa-word > span, .qa-word > .qa-wave, .qa-chip svg, .qa-launcher.qa-arrive .qa-launcher-icon { animation: none; }
+  .qa-ring { display: none; }
+  .qa-ic { transition: opacity 150ms; transform: none !important; }
+  .qa-teaser, .qa-chip svg { transition: none; }
+}
