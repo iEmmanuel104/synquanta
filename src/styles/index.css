@@ -81,14 +81,13 @@
     -moz-osx-font-smoothing: grayscale;
   }
 
-  /* Distinctive display face for the big headings; body stays Inter.
-     Clash Display runs tight — ease the letter tracking and add a little
-     word-spacing so multi-word headings stay legible (word gaps don't collapse). */
+  /* Redesign: Geist for headings too (display weight 400). Each heading sets
+     its own size and tracking from the design. */
   h1,
-  h2 {
-    font-family: var(--sq-font-display);
-    letter-spacing: -0.005em;
-    word-spacing: 0.06em;
+  h2,
+  h3 {
+    font-family: var(--font-sans);
+    font-weight: 400;
   }
 
   /* Focus visible styles for accessibility */
