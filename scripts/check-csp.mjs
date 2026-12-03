@@ -32,7 +32,7 @@ walk(dist);
 const missing = new Map();
 for (const file of htmlFiles) {
   const html = readFileSync(file, 'utf8');
-  for (const m of html.matchAll(/<script(?![^>]*\bsrc=)([^>]*)>([\s\S]*?)<\/script>/g)) {
+  for (const m of html.matchAll(/<script(?![^>]*(?<![\w-])src=)([^>]*)>([\s\S]*?)<\/script>/g)) {
     const [, attrs, body] = m;
     if (/type=["']application\/ld\+json["']/.test(attrs)) continue; // data, not executed
     const hash = 'sha256-' + createHash('sha256').update(body).digest('base64');

@@ -35,11 +35,13 @@ export const captureBoot = () => {
   // its end, which would rewind the elements that are still to come. No
   // animation means reduced motion: nothing to continue.
   const anim = el.getAnimations?.()[0];
+  // performance.now(), not document.timeline.currentTime: the timeline only
+  // advances per frame, and the bundle's parse/run is one long frameless task
+  // while the compositor keeps the CSS animation moving.
   const start = anim?.startTime;
-  const now = document.timeline.currentTime;
   bootElapsed =
-    typeof start === 'number' && typeof now === 'number'
-      ? Math.max(0, (now - start) / 1000)
+    typeof start === 'number'
+      ? Math.max(0, (performance.now() - start) / 1000)
       : Number.POSITIVE_INFINITY;
   bootAt = performance.now();
 };
