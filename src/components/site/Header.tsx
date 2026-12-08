@@ -79,7 +79,7 @@ export const Header = () => {
               height={43}
               className={[
                 'w-auto shrink-0 transition-[height] duration-300',
-                solid ? 'h-[29px] min-[390px]:h-8 lg:h-9' : tall ? 'h-[29px] lg:h-[43px]' : 'h-[29px] lg:h-10',
+                solid ? 'h-8 min-[390px]:h-9 lg:h-11' : tall ? 'h-9 lg:h-[50px]' : 'h-9 lg:h-12',
               ].join(' ')}
             />
           </Link>
