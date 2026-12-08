@@ -129,7 +129,7 @@ export const PageTransition = () => {
       className="pointer-events-none fixed inset-0 z-[100] flex items-center justify-center rounded-t-[32px] bg-ink"
       style={{ visibility: 'hidden' }}
     >
-      <img ref={mark} src="/brand-kit/orbit-atom-logomark-white.svg" alt="" className="h-20 w-20" />
+      <img ref={mark} src="/brand-kit/orbit-atom-logomark-white.svg?v=2" alt="" className="h-20 w-20" />
     </div>
   );
 };

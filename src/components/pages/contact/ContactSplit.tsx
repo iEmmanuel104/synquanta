@@ -211,7 +211,7 @@ export const ContactSplit = () => {
 
           <div data-intro data-dots className="mt-auto hidden items-center gap-3 pt-[51px] lg:flex">
             <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-sage-bright" aria-hidden="true">
-              <img src="/brand-kit/orbit-atom-logomark-white.svg" alt="" width={22} height={22} className="h-[22px] w-[22px]" />
+              <img src="/brand-kit/orbit-atom-logomark-white.svg?v=2" alt="" width={22} height={22} className="h-[22px] w-[22px]" />
             </span>
             <Dots />
             <span className="text-[14px] leading-[18px] text-white/60">Someone on the team reads every enquiry</span>

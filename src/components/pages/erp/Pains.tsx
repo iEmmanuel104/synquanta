@@ -168,7 +168,7 @@ export const Pains = () => {
             data-anchor
             className="relative z-10 flex h-[120px] items-center justify-center gap-3.5 rounded-[22px] bg-night shadow-[0_0_40px_rgba(82,183,136,0.33)] lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:h-[240px] lg:w-[300px] lg:max-w-[calc(100%-48px)] lg:flex-col lg:gap-3 lg:self-center lg:justify-self-center lg:rounded-[28px] lg:shadow-[0_0_60px_rgba(82,183,136,0.33)]"
           >
-            <img src="/brand-kit/orbit-atom-logomark-white.svg" alt="" className="h-9 w-9 lg:h-11 lg:w-11" />
+            <img src="/brand-kit/orbit-atom-logomark-white.svg?v=2" alt="" className="h-9 w-9 lg:h-11 lg:w-11" />
             <span className="flex flex-col gap-0.5 lg:items-center lg:gap-3">
               <span className="text-xl text-white lg:text-2xl lg:tracking-[-0.8px]">One system</span>
               <span className="text-[13px] text-mint lg:text-sm">fixes all four</span>

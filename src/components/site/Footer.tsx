@@ -89,7 +89,7 @@ export const Footer = () => {
 
           <div className="flex max-w-[620px] flex-col gap-6 lg:gap-10">
             <Link to="/" aria-label="SynQuanta home" className="w-fit">
-              <img src="/brand-kit/orbit-atom-logo-white.svg" alt="SynQuanta" width={200} height={48} className="h-9 w-auto lg:h-12" />
+              <img src="/brand-kit/orbit-atom-logo-white.svg?v=2" alt="SynQuanta" width={200} height={48} className="h-9 w-auto lg:h-12" />
             </Link>
             <div className="flex flex-col gap-4">
               <p className="max-w-[560px] text-[28px] leading-[1.15] tracking-[-0.8px] lg:text-[40px] lg:tracking-[-1.2px]">

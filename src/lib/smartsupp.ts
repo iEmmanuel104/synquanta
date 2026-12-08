@@ -76,7 +76,7 @@ const load = () => {
  */
 const BRAND_STYLE_ID = 'sq-brand';
 function brandMessenger() {
-  const css = `[data-testid="avatarBot"]{background:#1B4332 url("${window.location.origin}/brand-kit/orbit-atom-avatar.svg") center/cover no-repeat!important;border-radius:999px!important;overflow:hidden}[data-testid="avatarBot"]>*{opacity:0!important}`;
+  const css = `[data-testid="avatarBot"]{background:#1B4332 url("${window.location.origin}/brand-kit/orbit-atom-avatar.svg?v=2") center/cover no-repeat!important;border-radius:999px!important;overflow:hidden}[data-testid="avatarBot"]>*{opacity:0!important}`;
   window.setInterval(() => {
     let doc: Document | null = null;
     try {

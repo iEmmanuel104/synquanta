@@ -11,8 +11,8 @@ interface LogoProps {
 export const Logo = ({ variant = 'primary', className = '' }: LogoProps) => {
   const white = variant === 'white';
   const mark = white
-    ? '/brand-kit/orbit-atom-animated-white.svg'
-    : '/brand-kit/orbit-atom-animated.svg';
+    ? '/brand-kit/orbit-atom-animated-white.svg?v=2'
+    : '/brand-kit/orbit-atom-animated.svg?v=2';
 
   return (
     <span className={`inline-flex items-center gap-2.5 ${className}`}>

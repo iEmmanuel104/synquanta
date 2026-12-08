@@ -73,7 +73,7 @@ export const Header = () => {
         >
           <Link to="/" aria-label="SynQuanta home" className="shrink-0">
             <img
-              src="/brand-kit/orbit-atom-logo-primary.svg"
+              src="/brand-kit/orbit-atom-logo-primary.svg?v=2"
               alt="SynQuanta"
               width={178}
               height={43}

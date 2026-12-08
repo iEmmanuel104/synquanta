@@ -56,7 +56,7 @@ const teaserFor = (path: string) => TEASERS[path] ?? TEASERS['/'];
 const Avatar = ({ size }: { size: number }) => (
   <img
     className="qa-avatar"
-    src="/brand-kit/orbit-atom-avatar.svg"
+    src="/brand-kit/orbit-atom-avatar.svg?v=2"
     width={size}
     height={size}
     alt=""
