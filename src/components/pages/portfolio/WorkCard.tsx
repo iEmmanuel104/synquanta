@@ -12,6 +12,7 @@ const SCREEN_OVERRIDE: Record<string, string> = {
 
 /** Desktop screenshot heights from the design, so the two columns stay uneven. */
 const SCREEN_H: Record<string, number> = {
+  ignitecore: 380,
   hommesalon: 440,
   hopedelivery: 360,
   fundedforge: 320,

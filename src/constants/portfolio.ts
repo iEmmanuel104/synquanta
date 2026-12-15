@@ -28,6 +28,18 @@ export const portfolioProjects: PortfolioProject[] = [
     tags: ['AI', 'Web app', 'Mobile app'],
   },
   {
+    slug: 'ignitecore',
+    logo: '/logos/ignitecore.svg',
+    name: 'IgniteCore',
+    category: 'Real estate · WhatsApp sales assistant',
+    types: ['ai', 'platforms'],
+    image: '/screens/ignitecore.jpg',
+    url: 'https://app.ignitecoreai.com',
+    blurb:
+      "A WhatsApp sales assistant for Nigerian real-estate teams. It answers property enquiries day and night from the company's own documents, qualifies buyers and hands the conversation to the sales team.",
+    tags: ['AI', 'WhatsApp', 'Web app'],
+  },
+  {
     slug: 'hommesalon',
     logo: '/logos/hommesalon.png',
     name: 'HommeSalon',

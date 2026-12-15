@@ -13,6 +13,7 @@ from that company's own website.
 | `umbrelar.png` | Umbrelar | Rasterised from the client's own `packages/ui/assets/brand/logo-primary.svg` |
 | `hommesalon.png` | HommeSalon | `apps/web/public/logo-lockup.svg`, rendered with Bricolage Grotesque (the SVG names a font we don't load) |
 | `hopedelivery.png` | The Hope Delivery Foundation | `assets/brand/logo-dark.svg` from the foundation's site repo |
+| `ignitecore.svg` | IgniteCore | White flame on a green tile, from `https://app.ignitecoreai.com/icon.svg` |
 
 ## These are not our marks
 

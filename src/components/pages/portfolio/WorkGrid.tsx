@@ -9,14 +9,16 @@ const [featured, ...rest] = portfolioProjects;
 // Alternate the rest between the columns, newest first: A, B, A, B...
 const colA = rest.filter((_, i) => i % 2 === 0);
 const colB = rest.filter((_, i) => i % 2 === 1);
+// The closing tile goes under column B, or under A when both hold the same number of cards.
+const tileInA = colA.length === colB.length;
 // Mobile reads as one list in date order; `order` re-threads the columns.
 const orderOf = (slug: string) => portfolioProjects.findIndex((p) => p.slug === slug);
 
 /**
  * The work grid (★ on the Portfolio motion notes).
  * - One featured card, then two columns; column B starts lower and drifts
- *   faster on scroll so the columns slide past each other. Column B ends with
- *   the "Let's build yours" tile.
+ *   faster on scroll so the columns slide past each other. The shorter column
+ *   ends with the "Let's build yours" tile.
  * - Load: cards fan out of a stack (desktop) or fade up in sequence (mobile).
  * Reduced motion: everything is static.
  */
@@ -114,6 +116,7 @@ export const WorkGrid = () => {
                     <WorkCard project={p} />
                   </div>
                 ))}
+                {tileInA && <NextTile />}
               </div>
               <div ref={colBRef} className="contents lg:flex lg:min-w-0 lg:flex-1 lg:flex-col lg:gap-8 lg:pt-40">
                 {colB.map((p) => (
@@ -121,7 +124,7 @@ export const WorkGrid = () => {
                     <WorkCard project={p} />
                   </div>
                 ))}
-                <NextTile />
+                {!tileInA && <NextTile />}
               </div>
             </div>
           </div>
@@ -131,7 +134,7 @@ export const WorkGrid = () => {
   );
 };
 
-/** Column B's closing tile (desktop only; mobile goes straight to the closing section). */
+/** The closing tile (desktop only; mobile goes straight to the closing section). */
 const NextTile = () => (
   <div
     data-next
