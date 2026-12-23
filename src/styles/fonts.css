@@ -83,9 +83,33 @@
 
 /* What text is set in until Geist arrives: the device's own font, scaled to
    Geist's width and height, so the swap doesn't move the page (CLS). Arial on
-   computers and iPhones, Roboto on Android. */
+   computers and iPhones, Roboto on Android. A page jumps when a line breaks in
+   a different place in the stand-in font, so these widths are the ones that
+   kept the lines the same on every page at the common screen sizes. */
 @font-face {
   font-family: 'Geist Arial';
+  src: local('Arial');
+  size-adjust: 103.4%;
+  ascent-override: 97.2%;
+  descent-override: 28.5%;
+  line-gap-override: 0%;
+}
+
+@media (min-width: 640px) {
+  @font-face {
+    font-family: 'Geist Arial';
+    src: local('Arial');
+    size-adjust: 102.8%;
+    ascent-override: 97.8%;
+    descent-override: 28.7%;
+    line-gap-override: 0%;
+  }
+}
+
+/* The About headline fills the first screen, so one word on another line moves
+   a lot. On these two iPhone widths (375 and 430) it needs a wider stand-in. */
+@font-face {
+  font-family: 'Geist Arial Headline';
   src: local('Arial');
   size-adjust: 104.5%;
   ascent-override: 96.2%;
@@ -93,12 +117,18 @@
   line-gap-override: 0%;
 }
 
+@media (max-width: 389px), (min-width: 430px) and (max-width: 439px) {
+  [data-statement] {
+    font-family: 'Geist', 'Geist Arial Headline', 'Geist Roboto', system-ui, sans-serif;
+  }
+}
+
 @font-face {
   font-family: 'Geist Roboto';
   src: local('Roboto');
-  size-adjust: 104.9%;
-  ascent-override: 95.8%;
-  descent-override: 28.1%;
+  size-adjust: 103.2%;
+  ascent-override: 97.4%;
+  descent-override: 28.6%;
   line-gap-override: 0%;
 }
 
