@@ -9,3 +9,9 @@
   Cache-Control: public, max-age=2592000, stale-while-revalidate=86400
 /brand-kit/*
   Cache-Control: public, max-age=2592000, stale-while-revalidate=86400
+/r2/*
+  Cache-Control: public, max-age=2592000, stale-while-revalidate=86400
+/illustrations/*
+  Cache-Control: public, max-age=2592000, stale-while-revalidate=86400
+/logos/*
+  Cache-Control: public, max-age=2592000, stale-while-revalidate=86400

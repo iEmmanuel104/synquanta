@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { gsap, MQ, useGSAP } from '../../../motion/gsap';
 import { revealLines } from '../../../motion/reveal';
 import { onPageEnter } from '../../../motion/pageEnter';
+import { introPlayed } from '../../../motion/boot';
 import { Picture } from '../../ui/Picture';
 
 /**
@@ -22,6 +23,7 @@ export const ServicesIntro = () => {
       const mm = gsap.matchMedia();
 
       mm.add(MQ.motion, () => {
+        if (introPlayed()) return; // first load: CSS plays it (motion/boot.ts)
         const after = q('[data-intro-after]');
         gsap.set(after, { autoAlpha: 0, y: 16 });
         let split: ReturnType<typeof revealLines> | undefined;
@@ -102,6 +104,8 @@ export const ServicesIntro = () => {
           alt="A laptop showing code on a desk in a bright workspace"
           className="h-full w-full object-cover will-change-transform"
           noAvif
+          phone
+          {...{ fetchpriority: 'high' }}
         />
       </div>
     </section>

@@ -1,4 +1,4 @@
-import { useRef } from 'react';
+import { useEffect, useRef, useState, type RefObject } from 'react';
 import { Link } from 'react-router-dom';
 import { gsap, MQ, useGSAP } from '../../motion/gsap';
 import { useLenis, scrollToTarget } from '../../motion/SmoothScroll';
@@ -25,6 +25,39 @@ const SERVICES = [
 const HALO = 'radial-gradient(closest-side, rgba(82,183,136,0.35) 55%, rgba(82,183,136,0) 100%)';
 
 /**
+ * True while the end of the page is at most one screen away, false once it no
+ * longer is, undefined until the first time.
+ *
+ * On tall desktops the footer waits underneath the page (sticky), where browsers
+ * count it as on screen: without this its planet loads and spins, unseen, on
+ * every page, and is timed as that page's main image (LCP). For the same reason a
+ * visitor who has not scrolled yet does not count, unless the end is in view.
+ */
+const useNearEnd = (end: RefObject<HTMLElement>) => {
+  const [near, setNear] = useState<boolean>();
+  useEffect(() => {
+    const el = end.current;
+    if (!el) return;
+    const io = new IntersectionObserver(
+      (entries) => {
+        const e = entries[entries.length - 1];
+        if (e.isIntersecting || e.boundingClientRect.top < 0) setNear(true);
+        else setNear((was) => (was === undefined ? was : false));
+      },
+      { rootMargin: '0px 0px 100% 0px' },
+    );
+    const watch = () => io.observe(el);
+    if (window.scrollY > 0 || el.getBoundingClientRect().top < window.innerHeight) watch();
+    else window.addEventListener('scroll', watch, { once: true, passive: true });
+    return () => {
+      window.removeEventListener('scroll', watch);
+      io.disconnect();
+    };
+  }, [end]);
+  return near;
+};
+
+/**
  * Footer E · Planet rise (picked in Round 3).
  * The page lifts off the footer (sticky reveal on tall desktops). The planet
  * rises from the bottom-right corner as the footer comes into view
@@ -33,6 +66,8 @@ const HALO = 'radial-gradient(closest-side, rgba(82,183,136,0.35) 55%, rgba(82,1
  */
 export const Footer = () => {
   const root = useRef<HTMLElement>(null);
+  const end = useRef<HTMLDivElement>(null);
+  const near = useNearEnd(end);
   const lenis = useLenis();
 
   useGSAP(
@@ -60,13 +95,16 @@ export const Footer = () => {
   const linkCls = 'text-base leading-[1.2] text-white transition-colors hover:text-mint';
 
   return (
+    <>
+    <div ref={end} /> {/* where the page ends: the footer itself is sticky */}
     <footer ref={root} className="sq-footer-reveal relative overflow-hidden bg-night text-white">
       <div className="relative mx-auto max-w-[1440px]">
         {/* Planet, halo, orbit (desktop) */}
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 hidden lg:block">
           <div className="absolute" style={{ width: 1100, height: 1100, right: -300, bottom: -540, background: HALO }} />
-          <div data-planet className="absolute" style={{ right: -120, bottom: -340 }}>
-            <Planet size={740} />
+          {/* Created on the first approach; hiding it after that pauses it. */}
+          <div data-planet hidden={!near} className="absolute" style={{ right: -120, bottom: -340 }}>
+            {near !== undefined && <Planet size={740} />}
           </div>
           <svg data-orbit-wrap className="absolute overflow-visible" style={{ right: -240, bottom: 30 }} width={980} height={520} viewBox="0 0 980 520" fill="none">
             <path data-orbit d="M 0 520 C 120 120 760 -40 980 160" stroke="#95D5B2" strokeWidth={1.5} strokeDasharray="3 7" />
@@ -163,5 +201,6 @@ export const Footer = () => {
         </div>
       </div>
     </footer>
+    </>
   );
 };

@@ -3,6 +3,7 @@ import { Search } from 'lucide-react';
 import { gsap, MQ, T, useGSAP, type SplitText } from '../../../motion/gsap';
 import { revealLines } from '../../../motion/reveal';
 import { onPageEnter } from '../../../motion/pageEnter';
+import { introPlayed } from '../../../motion/boot';
 import { Picture } from '../../ui/Picture';
 import { faqs, faqSearchChips, faqSearchExamples } from '../../../constants/faq';
 
@@ -32,15 +33,19 @@ export const FaqHero = ({ query, setQuery, matchCount }: FaqHeroProps) => {
       const mm = gsap.matchMedia();
       mm.add(MQ.motion, () => {
         const el = root.current!;
-        // Intro: title lines rise, the field and chips follow.
-        const title = el.querySelector('[data-title]');
-        const rest = gsap.utils.toArray<HTMLElement>('[data-rise]', el);
-        gsap.set(rest, { autoAlpha: 0, y: 16 });
+        // Intro: title lines rise, the field and chips follow. On the first load
+        // CSS plays it instead (motion/boot.ts).
         let split: SplitText | undefined;
-        const cancel = onPageEnter(() => {
-          if (title) split = revealLines(title, { onScroll: false });
-          gsap.to(rest, { autoAlpha: 1, y: 0, duration: T.reveal, stagger: 0.1, delay: 0.2 });
-        });
+        let cancel = () => {};
+        if (!introPlayed()) {
+          const title = el.querySelector('[data-title]');
+          const rest = gsap.utils.toArray<HTMLElement>('[data-rise]', el);
+          gsap.set(rest, { autoAlpha: 0, y: 16 });
+          cancel = onPageEnter(() => {
+            if (title) split = revealLines(title, { onScroll: false });
+            gsap.to(rest, { autoAlpha: 1, y: 0, duration: T.reveal, stagger: 0.1, delay: 0.2 });
+          });
+        }
 
         // Texture drift (parallax .9).
         const bg = el.querySelector('[data-bg]');
@@ -93,13 +98,13 @@ export const FaqHero = ({ query, setQuery, matchCount }: FaqHeroProps) => {
   return (
     <section ref={root} className="relative overflow-hidden px-5 pb-12 pt-10 lg:px-24 lg:pb-24 lg:pt-[120px]">
       <div data-bg aria-hidden="true" className="absolute inset-x-0 -top-[6%] h-[112%]">
-        <Picture src="/r2/faq-texture.jpg" alt="" noAvif loading="eager" className="h-full w-full object-cover" />
+        <Picture src="/r2/faq-texture.jpg" alt="" noAvif phone {...{ fetchpriority: 'high' }} className="h-full w-full object-cover" />
       </div>
       <div aria-hidden="true" className="absolute inset-0 bg-surface/[.92]" />
 
       <div className="relative mx-auto flex max-w-[1248px] flex-col gap-5 lg:items-center lg:gap-9">
         <div className="flex flex-col gap-5 lg:max-w-[900px] lg:items-center lg:text-center">
-          <p data-rise className="text-sm font-medium text-body lg:text-[15px]">
+          <p data-rise data-intro className="text-sm font-medium text-body lg:text-[15px]">
             Answers<span className="max-lg:hidden"> · {faqs.length} questions</span>
           </p>
           <h1
@@ -110,12 +115,12 @@ export const FaqHero = ({ query, setQuery, matchCount }: FaqHeroProps) => {
             What do you <br className="max-lg:hidden" />
             want to know?
           </h1>
-          <p data-rise className="text-[17px] leading-[1.5] text-body lg:max-w-[560px] lg:text-xl">
+          <p data-rise data-intro className="text-[17px] leading-[1.5] text-body lg:max-w-[560px] lg:text-xl">
             What people usually want to know before they get in touch. If yours isn’t here, just ask.
           </p>
         </div>
 
-        <div data-rise className="flex w-full flex-col gap-5 lg:items-center lg:gap-9">
+        <div data-rise data-intro className="flex w-full flex-col gap-5 lg:items-center lg:gap-9">
           <form
             role="search"
             onSubmit={(e) => e.preventDefault()}

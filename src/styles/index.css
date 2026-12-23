@@ -1,6 +1,39 @@
-@import "tailwindcss";
+@import "tailwindcss" source("..");
 @import "./fonts.css";
 @import "./brand.css";
+
+/* Styles are made only for files that live pages use: this CSS is inside every
+   page's HTML. The files below are parked. Take a file off this list when a page
+   uses it again, or its Tailwind classes will have no styles. */
+@source not "../components/animations/AnimatedText.tsx";
+@source not "../components/animations/FadeIn.tsx";
+@source not "../components/animations/StaggerContainer.tsx";
+@source not "../components/animations/index.ts";
+@source not "../components/index.ts";
+@source not "../components/layout/Footer.tsx";
+@source not "../components/layout/Header.tsx";
+@source not "../components/layout/Section.tsx";
+@source not "../components/layout/index.ts";
+@source not "../components/sections/Flagship.tsx";
+@source not "../components/sections/index.ts";
+@source not "../components/ui/Accordion.tsx";
+@source not "../components/ui/AnimatedGrid.tsx";
+@source not "../components/ui/Button.tsx";
+@source not "../components/ui/Card.tsx";
+@source not "../components/ui/FloatingCodeCard.tsx";
+@source not "../components/ui/LegalDoc.tsx";
+@source not "../components/ui/Lightbox.tsx";
+@source not "../components/ui/Logo.tsx";
+@source not "../components/ui/PageHero.tsx";
+@source not "../components/ui/PhoneMock.tsx";
+@source not "../components/ui/SectionHeading.tsx";
+@source not "../components/ui/index.ts";
+@source not "../lib/motion.ts";
+@source not "../pages/HvacPage.tsx";
+@source not "../pages/HvacPrivacyPage.tsx";
+@source not "../pages/HvacRefundPolicyPage.tsx";
+@source not "../pages/HvacTermsPage.tsx";
+@source not "../pages/index.ts";
 
 /* Custom theme configuration for Tailwind v4 */
 @theme {
@@ -62,7 +95,7 @@
   --color-on-night: #C9D6CE;
   --color-on-night-2: #9DB3A6;
   --color-on-night-3: #7F978A;
-  --font-sans: 'Geist', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-sans: 'Geist', 'Geist Arial', 'Geist Roboto', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-accent: 'Instrument Serif', Georgia, serif;
   --ease-sq: cubic-bezier(0.22, 1, 0.36, 1);
 }

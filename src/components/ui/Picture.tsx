@@ -9,6 +9,11 @@ interface PictureProps extends ImgHTMLAttributes<HTMLImageElement> {
    * below-the-fold imagery keeps avif's smaller bytes.
    */
   noAvif?: boolean;
+  /**
+   * There is a lighter `<name>-phone.webp` for phones. Use for large
+   * above-the-fold images, which are what a phone visitor waits for (LCP).
+   */
+  phone?: boolean;
 }
 
 /**
@@ -18,10 +23,11 @@ interface PictureProps extends ImgHTMLAttributes<HTMLImageElement> {
  * to layout — the inner `<img>` keeps every class/attribute it had before, so
  * the rendering is pixel-identical, just lighter bytes.
  */
-export const Picture = ({ src, alt = '', noAvif = false, ...img }: PictureProps) => {
+export const Picture = ({ src, alt = '', noAvif = false, phone = false, ...img }: PictureProps) => {
   const base = src.replace(/\.(jpe?g|png)$/i, '');
   return (
     <picture style={{ display: 'contents' }}>
+      {phone && <source media="(max-width: 480px)" srcSet={`${base}-phone.webp`} type="image/webp" />}
       {!noAvif && <source srcSet={`${base}.avif`} type="image/avif" />}
       <source srcSet={`${base}.webp`} type="image/webp" />
       <img src={src} alt={alt} decoding="async" {...img} />

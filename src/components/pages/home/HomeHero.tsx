@@ -4,7 +4,7 @@ import { gsap, MQ, T, useGSAP } from '../../../motion/gsap';
 import { revealLines } from '../../../motion/reveal';
 import { onPageEnter } from '../../../motion/pageEnter';
 import { HeroLoop } from './HeroLoop';
-import { takeBoot } from '../../../motion/boot';
+import { introPlayed } from '../../../motion/boot';
 
 /**
  * Hero: the landscape under the transparent header (the header is global).
@@ -14,9 +14,6 @@ import { takeBoot } from '../../../motion/boot';
  * the sheet. The landscape itself loops (grass in the wind, clouds) once the
  * page has loaded: see HeroLoop. Reduced motion: still image, no pin.
  */
-// End of the first-load entrance: last [data-boot] delay (.77s) + T.reveal.
-const BOOT_END = 0.77 + T.reveal;
-
 export const HomeHero = () => {
   const root = useRef<HTMLElement>(null);
   const media = useRef<HTMLDivElement>(null);
@@ -25,25 +22,11 @@ export const HomeHero = () => {
     () => {
       const mm = gsap.matchMedia();
       mm.add(MQ.motion, () => {
+        if (introPlayed()) return; // first load: CSS plays it (motion/boot.ts)
         const el = root.current!;
         const h1 = el.querySelector('h1')!;
         const after = el.querySelectorAll('[data-hero-after]');
         const eyebrow = el.querySelector('[data-hero-eyebrow]');
-
-        // First load: the CSS entrance (index.html, [data-boot]) has been
-        // playing since first paint. Carry on from the same point instead of
-        // starting over, or do nothing if it already finished.
-        const boot = takeBoot();
-        if (boot !== null) {
-          if (boot >= BOOT_END) return;
-          const tl = gsap.timeline();
-          // Same values as the CSS keyframes in index.html.
-          tl.fromTo(eyebrow, { opacity: 0.01, y: 16 }, { opacity: 1, y: 0, duration: T.reveal }, 0)
-            .fromTo(h1, { opacity: 0.01 }, { opacity: 1, duration: T.reveal }, 0.12)
-            .fromTo(after, { opacity: 0.01, y: 16 }, { opacity: 1, y: 0, duration: T.reveal, stagger: 0.11 }, 0.55);
-          tl.seek(boot);
-          return;
-        }
 
         gsap.set([eyebrow, ...after], { autoAlpha: 0, y: 16 });
         gsap.set(h1, { autoAlpha: 0 });

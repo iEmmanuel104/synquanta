@@ -52,13 +52,54 @@
 }
 
 /* Redesign (2026-12): Geist for everything, Instrument Serif italic only for
-   the accent word "ownership". Both OFL, self-hosted. */
+   the accent word "ownership". Both OFL, self-hosted.
+
+   Geist comes in two files. geist-latin (28KB, preloaded in index.html) has
+   English and Western European letters, punctuation and the arrows this site
+   uses. The full file (68KB) is only fetched when a page shows a character
+   outside the range below: the later rule wins for the characters it covers. To
+   remake it from the full file (fonttools; the site uses none of the stylistic
+   sets left out here):
+     pyftsubset geist-variable.woff2 --flavor=woff2 --output-file=geist-latin.woff2
+       --unicodes="<the unicode-range below>"
+       --layout-features=ccmp,locl,mark,mkmk,kern,liga,calt,case,frac,numr,dnom,ordn,pnum,tnum,sups,subs,sinf */
 @font-face {
   font-family: 'Geist';
   font-style: normal;
   font-weight: 100 900;
   font-display: swap;
   src: url('/fonts/geist-variable.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Geist';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('/fonts/geist-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20A6, U+20AC, U+2122, U+2190-2193, U+2197, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* What text is set in until Geist arrives: the device's own font, scaled to
+   Geist's width and height, so the swap doesn't move the page (CLS). Arial on
+   computers and iPhones, Roboto on Android. */
+@font-face {
+  font-family: 'Geist Arial';
+  src: local('Arial');
+  size-adjust: 104.5%;
+  ascent-override: 96.2%;
+  descent-override: 28.2%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Geist Roboto';
+  src: local('Roboto');
+  size-adjust: 104.9%;
+  ascent-override: 95.8%;
+  descent-override: 28.1%;
+  line-gap-override: 0%;
 }
 
 @font-face {

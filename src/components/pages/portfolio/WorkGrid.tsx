@@ -2,6 +2,7 @@ import { useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { gsap, MQ, ScrollTrigger, useGSAP } from '../../../motion/gsap';
 import { onPageEnter } from '../../../motion/pageEnter';
+import { introPlayed } from '../../../motion/boot';
 import { portfolioProjects } from '../../../constants/portfolio';
 import { WorkCard } from './WorkCard';
 
@@ -89,7 +90,10 @@ export const WorkGrid = () => {
 
       // Mobile: cards fade up in sequence as they arrive.
       mm.add(`${MQ.motion} and ${MQ.mobile}`, () => {
-        const cards = gsap.utils.toArray<HTMLElement>('[data-card]', grid.current);
+        // On the first load the cards at the top are already showing: leave those be.
+        const cards = gsap.utils
+          .toArray<HTMLElement>('[data-card]', grid.current)
+          .filter((el) => !introPlayed() || el.getBoundingClientRect().top > window.innerHeight);
         gsap.set(cards, { autoAlpha: 0, y: 24 });
         ScrollTrigger.batch(cards, {
           start: 'top 92%',
@@ -105,7 +109,7 @@ export const WorkGrid = () => {
     <section ref={root} aria-label="Projects" className="px-5 pb-14 lg:px-24 lg:pb-28">
       <div className="mx-auto max-w-[1248px]">
         <div ref={grid} className="relative">
-          <div data-intro className="flex flex-col gap-4 lg:gap-8">
+          <div data-hold className="flex flex-col gap-4 lg:gap-8">
             <div style={{ order: 0 }}>
               <WorkCard project={featured} featured />
             </div>

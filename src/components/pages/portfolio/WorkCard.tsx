@@ -102,6 +102,7 @@ export const WorkCard = ({ project: p, featured = false }: WorkCardProps) => {
         src={src}
         alt={`${p.name} website: ${p.category}`}
         loading={featured ? 'eager' : 'lazy'}
+        {...(featured && { fetchpriority: 'high' })}
         draggable={false}
         className="absolute left-0 top-0 h-auto min-h-full w-full select-none object-cover object-top will-change-transform"
       />

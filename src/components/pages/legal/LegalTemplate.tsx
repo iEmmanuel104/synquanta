@@ -2,6 +2,7 @@ import { Children, isValidElement, useEffect, useRef, useState, type ReactNode }
 import { Check, ChevronDown, Clock, Link2, Printer, X } from 'lucide-react';
 import { gsap, MQ, useGSAP } from '../../../motion/gsap';
 import { onPageEnter } from '../../../motion/pageEnter';
+import { introPlayed } from '../../../motion/boot';
 import { revealLines } from '../../../motion/reveal';
 import { useLenis, scrollToTarget } from '../../../motion/SmoothScroll';
 import '../../../styles/pages/legal.css';
@@ -111,6 +112,16 @@ export const LegalTemplate = ({ title, sub, summary, lastUpdated, lastUpdatedIso
     };
   }, []);
 
+  // Opened at one section (a copied link, or the festive offer's "T&Cs apply"):
+  // go straight there, once PageTransition has measured the page. Measuring
+  // cancels the browser's own scroll to it.
+  useEffect(() => {
+    const el = document.getElementById(window.location.hash.slice(1));
+    if (!el) return;
+    const t = window.setTimeout(() => el.scrollIntoView({ behavior: 'instant' }), 100);
+    return () => window.clearTimeout(t);
+  }, []);
+
   // Heading lines rise on load; the rest of the page is already in place.
   useGSAP(
     () => {
@@ -118,6 +129,7 @@ export const LegalTemplate = ({ title, sub, summary, lastUpdated, lastUpdatedIso
       if (!root) return;
       const mm = gsap.matchMedia();
       mm.add(MQ.motion, () => {
+        if (introPlayed()) return; // first load: CSS plays it (motion/boot.ts)
         const intro = root.querySelectorAll('[data-intro]');
         gsap.set(intro, { autoAlpha: 0, y: 12 });
         let split: ReturnType<typeof revealLines> | undefined;

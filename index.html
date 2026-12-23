@@ -28,13 +28,13 @@
     <!-- Fonts — self-hosted woff2 (declared in src/styles/fonts.css). Preload
          Geist (variable; every heading and body face) so text paints without
          waiting for the stylesheet to discover it. -->
-    <link rel="preload" href="/fonts/geist-variable.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/geist-latin.woff2" as="font" type="font/woff2" crossorigin />
 
-    <!-- Home hero (LCP) — fetch in parallel with the JS bundle instead of
-         waiting for React to mount and discover it. webp (not avif): Safari
-         decodes webp markedly faster. One file per breakpoint, matching the
-         <picture> in HomeHero.tsx. Costs 69–117KB on direct inner-page
-         entries; the home route is the overwhelming entry point. -->
+    <!-- Home hero — fetch in parallel with the JS bundle. webp (not avif):
+         Safari decodes webp markedly faster. One file per breakpoint, matching
+         the <picture> in HomeHero.tsx. Home only: scripts/pages-postbuild.mjs
+         takes these two lines out of every other page, where they would hold up
+         that page's own photo. -->
     <link rel="preload" href="/r2/hero.webp" as="image" type="image/webp" media="(min-width: 1024px)" fetchpriority="high" />
     <link rel="preload" href="/r2/hero-mobile.webp" as="image" type="image/webp" media="(max-width: 1023px)" fetchpriority="high" />
 
@@ -107,24 +107,23 @@
         background-color: #1b4332;
       }
       #root:not(:empty) ~ #sq-boot { display: none; }
-      /* Hero intros: elements marked [data-intro] stay hidden from first paint
-         of the prerendered HTML until React has mounted and GSAP has set their
-         start state (App adds .sq-intro-done), so they never flash in, vanish,
-         then animate. 4s fallback in case the bundle never runs. */
-      html.js:not(.sq-intro-done) [data-intro] { visibility: hidden; }
-      /* Home hero first load: [data-boot] elements play their entrance in pure
-         CSS from first paint, so the text doesn't wait for the bundle (LCP).
-         main.tsx drops .sq-boot before React renders and the hero's GSAP
-         timeline continues from the same point (src/motion/boot.ts). */
-      /* Start at 0.01, not 0: Chrome skips opacity-0 elements as LCP
-         candidates, so the h1 would only count once React re-renders it. The
-         h1 fades without moving, so its size matches React's copy and LCP
-         stays at first paint. */
+      /* First load: elements marked [data-boot] or [data-intro] play their
+         entrance in pure CSS from the first paint, so nothing at the top of a
+         page waits for the bundle (LCP). React attaches to the same elements and
+         each page's GSAP intro stands down (src/motion/boot.ts).
+         Start at 0.01, not 0: Chrome skips opacity-0 elements as LCP
+         candidates. Headings fade without moving. */
       @keyframes sq-boot-rise { from { opacity: 0.01; transform: translateY(16px); } }
       @keyframes sq-boot-fade { from { opacity: 0.01; } }
       @media (prefers-reduced-motion: no-preference) {
-        html.sq-boot [data-boot] { animation: sq-boot-rise 0.7s cubic-bezier(0.22, 1, 0.36, 1) var(--boot-delay, 0s) both; }
-        html.sq-boot h1[data-boot] { animation-name: sq-boot-fade; }
+        html.sq-boot :is([data-boot], [data-intro]) { animation: sq-boot-rise 0.7s cubic-bezier(0.22, 1, 0.36, 1) var(--boot-delay, 0s) backwards; }
+        html.sq-boot h1:is([data-boot], [data-intro]) { animation-name: sq-boot-fade; }
+      }
+      /* Portfolio on computers: the cards fan out of a stack, which needs GSAP.
+         Hold them until it has set their start state (App adds .sq-intro-done,
+         or the script below after 4s in case the bundle never runs). */
+      @media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
+        html.js:not(.sq-intro-done) [data-hold] { visibility: hidden; }
       }
     </style>
     <!-- If this script changes, its sha256 in security-headers.json (CSP) must
@@ -179,8 +178,6 @@
         <g class="sq-orb"><circle cx="69" cy="69" r="7" fill="url(#sqb)"></circle></g>
       </svg>
     </div>
-    <!-- Build-only SSG entry (the `prerender` attribute is stripped from output). -->
-    <script prerender type="module" src="/src/entry-prerender.tsx"></script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

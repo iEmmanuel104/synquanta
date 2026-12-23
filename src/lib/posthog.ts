@@ -34,6 +34,9 @@ export async function initPostHog() {
     person_profiles: 'identified_only',
     capture_pageview: false,
     capture_pageleave: true,
+    // No surveys exist, and their script is 52KB on every visit. Remove this line
+    // before creating one in PostHog, or it won't show.
+    disable_surveys: true,
   });
   instance = posthog;
   // Flush anything that fired before the SDK finished loading — pageviews

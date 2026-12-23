@@ -3,6 +3,7 @@ import { Picture } from '../../ui/Picture';
 import { gsap, MQ, useGSAP } from '../../../motion/gsap';
 import { revealLines } from '../../../motion/reveal';
 import { onPageEnter } from '../../../motion/pageEnter';
+import { introPlayed } from '../../../motion/boot';
 
 type Mode = 'questionnaire' | 'booking';
 
@@ -35,21 +36,25 @@ export const ErpHero = ({ onStart }: { onStart: (m: Mode) => void }) => {
       const mm = gsap.matchMedia();
 
       mm.add(MQ.motion, () => {
-        const title = q('[data-erp-title]')[0];
-        const fades = q('[data-erp-fade]');
-        const ticks = q('[data-erp-tick]');
-        gsap.set([...fades, ...ticks], { autoAlpha: 0 });
-        gsap.set(title, { autoAlpha: 0 });
+        let cancel = () => {};
+        // First load: CSS plays the intro (motion/boot.ts).
+        if (!introPlayed()) {
+          const title = q('[data-erp-title]')[0];
+          const fades = q('[data-erp-fade]');
+          const ticks = q('[data-erp-tick]');
+          gsap.set([...fades, ...ticks], { autoAlpha: 0 });
+          gsap.set(title, { autoAlpha: 0 });
 
-        const cancel = onPageEnter(() => {
-          gsap.set(title, { autoAlpha: 1 });
-          revealLines(title, { onScroll: false, delay: 0.15 });
-          gsap
-            .timeline()
-            .fromTo(fades[0], { autoAlpha: 0, y: 10 }, { autoAlpha: 1, y: 0, duration: 0.6 }, 0)
-            .fromTo(fades.slice(1), { autoAlpha: 0, y: 16 }, { autoAlpha: 1, y: 0, duration: 0.7, stagger: 0.11 }, 0.42)
-            .fromTo(ticks, { autoAlpha: 0, x: -14 }, { autoAlpha: 1, x: 0, duration: 0.5, stagger: 0.14 }, 0.8);
-        });
+          cancel = onPageEnter(() => {
+            gsap.set(title, { autoAlpha: 1 });
+            revealLines(title, { onScroll: false, delay: 0.15 });
+            gsap
+              .timeline()
+              .fromTo(fades[0], { autoAlpha: 0, y: 10 }, { autoAlpha: 1, y: 0, duration: 0.6 }, 0)
+              .fromTo(fades.slice(1), { autoAlpha: 0, y: 16 }, { autoAlpha: 1, y: 0, duration: 0.7, stagger: 0.11 }, 0.42)
+              .fromTo(ticks, { autoAlpha: 0, x: -14 }, { autoAlpha: 1, x: 0, duration: 0.5, stagger: 0.14 }, 0.8);
+          });
+        }
 
         // City lights twinkle, each on its own clock.
         q('.erp-twinkle').forEach((dot, i) => {
@@ -112,6 +117,7 @@ export const ErpHero = ({ onStart }: { onStart: (m: Mode) => void }) => {
         <Picture
           src="/r2/products-city.jpg"
           noAvif
+          phone
           alt=""
           {...{ fetchpriority: 'high' }}
           className="pointer-events-none absolute inset-0 h-full w-full object-cover"

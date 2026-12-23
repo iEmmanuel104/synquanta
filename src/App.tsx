@@ -1,4 +1,3 @@
-import { clearBoot } from './motion/boot';
 import { useEffect } from 'react';
 import { Routes, Route, useLocation } from 'react-router-dom';
 import { Header } from './components/site/Header';
@@ -100,11 +99,10 @@ function MainContent({ children }: { children: React.ReactNode }) {
 }
 
 function App() {
-  // Children's layout effects (GSAP start states) have run by now: show intros.
-  // Also ends the CSS hero entrance if nothing took it over (reduced motion).
+  // Children's layout effects (GSAP start states) have run by now: show anything
+  // index.html was holding back for them.
   useEffect(() => {
     document.documentElement.classList.add('sq-intro-done');
-    clearBoot();
   }, []);
   return (
       <SmoothScroll>
@@ -129,8 +127,9 @@ function App() {
                 sections/Flagship.tsx all stay in the tree, ready to restore.
                 Un-hiding means: this route, the navLinks entry in
                 constants/navigation.ts, the <Flagship/> band in HomePage.tsx,
-                the ROUTES entry in entry-prerender.tsx, public/sitemap.xml and
-                scripts/indexnow.mjs. */}
+                the ROUTES entry in entry-prerender.tsx, public/sitemap.xml,
+                scripts/indexnow.mjs, and its files' `@source not` lines in
+                styles/index.css (without that they have no Tailwind styles). */}
             {/* <Route path="/hvac" element={<HvacPage />} /> */}
             {/* The hvac pages still animate with framer-motion's `m` components,
                 which need a <LazyMotion features={domAnimation}> ancestor. The

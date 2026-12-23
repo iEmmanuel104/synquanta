@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import { Check, Globe, Mail, MessageCircle } from 'lucide-react';
 import { gsap, MQ, useGSAP } from '../../../motion/gsap';
 import { onPageEnter } from '../../../motion/pageEnter';
+import { introPlayed } from '../../../motion/boot';
 import { revealLines } from '../../../motion/reveal';
 import { Picture } from '../../ui/Picture';
 import { EnquiryForm } from './EnquiryForm';
@@ -115,7 +116,7 @@ const Reassure = ({ card = false }: { card?: boolean }) => (
 const Texture = () => (
   <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
     <div data-drift className="absolute -inset-[4%]">
-      <Picture src="/r2/contact-texture.jpg" alt="" noAvif className="h-full w-full object-cover" />
+      <Picture src="/r2/contact-texture.jpg" alt="" noAvif {...{ fetchpriority: 'high' }} className="h-full w-full object-cover" />
     </div>
     <div className="absolute inset-0 bg-night/[0.91]" />
   </div>
@@ -135,14 +136,18 @@ export const ContactSplit = () => {
       if (!root) return;
       const mm = gsap.matchMedia();
       mm.add(MQ.motion, () => {
-        const intro = root.querySelectorAll('[data-intro]');
-        gsap.set(intro, { autoAlpha: 0, y: 16 });
         let split: ReturnType<typeof revealLines> | undefined;
-        const cancel = onPageEnter(() => {
-          const title = root.querySelector('[data-title]');
-          if (title) split = revealLines(title, { onScroll: false, delay: 0.05 });
-          gsap.to(intro, { autoAlpha: 1, y: 0, duration: 0.7, ease: 'sq', stagger: 0.09, delay: 0.25 });
-        });
+        let cancel = () => {};
+        // First load: CSS plays the intro (motion/boot.ts).
+        if (!introPlayed()) {
+          const intro = root.querySelectorAll('[data-intro]');
+          gsap.set(intro, { autoAlpha: 0, y: 16 });
+          cancel = onPageEnter(() => {
+            const title = root.querySelector('[data-title]');
+            if (title) split = revealLines(title, { onScroll: false, delay: 0.05 });
+            gsap.to(intro, { autoAlpha: 1, y: 0, duration: 0.7, ease: 'sq', stagger: 0.09, delay: 0.25 });
+          });
+        }
 
         // Typing dots: pulse in sequence, 1.2s per loop, three loops, then rest.
         root.querySelectorAll('[data-dots]').forEach((group) => {

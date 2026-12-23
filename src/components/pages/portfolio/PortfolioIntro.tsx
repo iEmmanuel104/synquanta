@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { gsap, MQ, T, useGSAP, type SplitText } from '../../../motion/gsap';
 import { revealLines } from '../../../motion/reveal';
 import { onPageEnter } from '../../../motion/pageEnter';
+import { introPlayed } from '../../../motion/boot';
 
 /**
  * Type-only intro: the title lines rise, then the eyebrow, copy and link fade
@@ -15,6 +16,7 @@ export const PortfolioIntro = () => {
     () => {
       const mm = gsap.matchMedia();
       mm.add(MQ.motion, () => {
+        if (introPlayed()) return; // first load: CSS plays it (motion/boot.ts)
         const title = root.current?.querySelector('[data-title]');
         const rest = gsap.utils.toArray<HTMLElement>('[data-rise]', root.current);
         gsap.set(rest, { autoAlpha: 0, y: 16 });
@@ -35,7 +37,7 @@ export const PortfolioIntro = () => {
   return (
     <section ref={root} className="px-5 pb-12 pt-10 lg:px-24 lg:pb-16 lg:pt-24">
       <div className="mx-auto flex max-w-[1248px] flex-col gap-5 lg:gap-6">
-        <p data-rise className="text-sm font-medium text-body lg:text-[15px]">
+        <p data-rise data-intro className="text-sm font-medium text-body lg:text-[15px]">
           Selected work<span className="max-lg:hidden"> · 2021–2026</span>
         </p>
         <h1 className="max-w-[980px] text-[40px] font-normal leading-[1.02] tracking-[-1.6px] text-ink lg:text-[88px] lg:leading-[0.96] lg:tracking-[-4.6px]">
@@ -43,13 +45,14 @@ export const PortfolioIntro = () => {
             Some of the products we've designed and built.
           </span>
         </h1>
-        <p data-rise className="max-w-[640px] text-[17px] leading-[1.5] text-body lg:text-xl">
+        <p data-rise data-intro className="max-w-[640px] text-[17px] leading-[1.5] text-body lg:text-xl">
           Built for founders, businesses and non-profits, from AI marketing and service marketplaces to fintech,
           education and e-commerce. Each one started as a conversation. Yours can too: tell us what you need and we'll
           design and build it.
         </p>
         <Link
           data-rise
+          data-intro
           to="/contact"
           className="sq-press self-start rounded-full bg-ink px-6 py-3.5 text-base font-medium text-white transition-colors hover:bg-forest focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sage"
         >
