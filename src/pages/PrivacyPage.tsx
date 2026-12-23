@@ -20,6 +20,7 @@ import { LegalTemplate, type LegalSection, type SummarySentence } from '../compo
  *   - the Meta Pixel in lib/facebook-pixel.ts, which DOES set cookies and is
  *     the reason this page can no longer claim the site sets none
  *   - the Smartsupp live chat in lib/smartsupp.ts (browser storage, chat transcripts)
+ *   - the festive offer popup's two localStorage notes in constants/offer.ts
  * If any of those change, change this page in the same commit.
  *
  * NOTE: no governing-law or jurisdiction clause. Deliberate, pending
@@ -74,7 +75,8 @@ const SECTIONS: LegalSection[] = [
           your <strong>name</strong> and <strong>email address</strong> (both required),
           your <strong>message</strong>, and optionally your{' '}
           <strong>company name</strong>, <strong>phone number</strong> and the type of
-          work you are enquiring about. We also record the page you submitted from.
+          work you are enquiring about. We also record the page you submitted from, and
+          whether you came from our festive offer.
         </p>
         <p>
           That is the whole list. There is no hidden field and no profile built about
@@ -116,6 +118,13 @@ const SECTIONS: LegalSection[] = [
           Smartsupp keeps the transcript and anything you choose to type, such as your
           name or email address, so we can reply. If you never open the chat, it holds
           nothing you typed.
+        </p>
+
+        <h3>The festive offer</h3>
+        <p>
+          Once we have shown you the festive offer, your browser keeps a note of that, so
+          it does not come back, and of whether you chose to request a quote. The note
+          stays in your browser.
         </p>
 
         <h3>Server logs</h3>
@@ -304,8 +313,8 @@ export const PrivacyPage = () => {
         title="Privacy Policy"
         sub="What this website collects, why we collect it, and how to get it removed."
         summary={SUMMARY}
-        lastUpdated="3 December 2026"
-        lastUpdatedIso="2026-12-03"
+        lastUpdated="23 December 2026"
+        lastUpdatedIso="2026-12-23"
         sections={SECTIONS}
       />
     </>

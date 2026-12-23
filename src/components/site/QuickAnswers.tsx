@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import type { FestiveOffer } from './FestiveOffer';
 import { Link, useLocation } from 'react-router-dom';
 import { CHAT_LIVE_EVENT, askInChat, isChatLive, openSmartsupp, preloadSmartsupp } from '../../lib/smartsupp';
 import { captureEvent } from '../../lib/posthog';
+import { offerDue, offerJustSeen } from '../../constants/offer';
 import '../../styles/quick-answers.css';
 
 /**
@@ -12,6 +14,9 @@ import '../../styles/quick-answers.css';
  * visitor's first message (lib/smartsupp.ts askInChat), so the team answers it
  * live and Smartsupp's auto message asks for their name and email. Each one
  * is a Smartsupp conversation (25 a month on the free plan).
+ *
+ * It also decides when the festive offer popup shows (constants/offer.ts), so
+ * the offer and the chat's own welcome never appear together.
  *
  * Design: design/home/design.pen, "Quick answers · States / Desktop 1440 /
  * Mobile 390" (design-notes.md, Change 1).
@@ -83,12 +88,15 @@ export function QuickAnswers() {
   const [open, setOpen] = useState(false);
   const [arrive, setArrive] = useState(false); // play the button's entrance this load
   const [pulse, setPulse] = useState(false); // one ring pulse on the button
+  const [Offer, setOffer] = useState<typeof FestiveOffer | null>(null); // the festive popup, once fetched
   const panelRef = useRef<HTMLDivElement>(null);
   const launcherRef = useRef<HTMLButtonElement>(null);
 
   // First page of a session: the button springs in and pings once. First visit
   // ever: on wide screens the panel opens itself after 6s as a welcome; on
   // phones (where it would cover the page) the teaser and a second ping do it.
+  // While the festive offer is due it takes that moment instead, and the
+  // welcome waits for a later visit.
   useEffect(() => {
     const session = store('session');
     if (!session?.getItem(ARRIVED_KEY)) {
@@ -99,7 +107,8 @@ export function QuickAnswers() {
     const local = store('local');
     if (local?.getItem(WELCOMED_KEY) || isChatLive()) return;
     const t = window.setTimeout(() => {
-      if (window.location.pathname === '/contact') return;
+      const path = window.location.pathname;
+      if (path === '/contact' || offerDue(path) || offerJustSeen()) return;
       local?.setItem(WELCOMED_KEY, '1');
       if (window.matchMedia('(min-width: 640px)').matches) {
         setOpen(true);
@@ -114,6 +123,19 @@ export function QuickAnswers() {
     }, WELCOME_AFTER_MS);
     return () => window.clearTimeout(t);
   }, []);
+
+  // Festive offer: once per visitor, 6s after they arrive on a page that shows
+  // it. A separate file, fetched only now, so it costs the page load nothing.
+  useEffect(() => {
+    if (!offerDue(pathname) || isChatLive()) return;
+    const t = window.setTimeout(() => {
+      import('./FestiveOffer').then((m) => setOffer(() => m.FestiveOffer), () => { /* offline: no popup */ });
+    }, WELCOME_AFTER_MS);
+    return () => {
+      window.clearTimeout(t);
+      setOffer(null);
+    };
+  }, [pathname]);
 
   useEffect(() => {
     setLive(isChatLive());
@@ -197,6 +219,8 @@ export function QuickAnswers() {
   const showTeaser = ready && !dismissed && !open && pathname !== '/contact';
 
   return (
+    <>
+    {Offer && <Offer onShow={() => setDismissed(true)} onDone={() => setOffer(null)} />}
     <div className="qa-root">
       {open && <button className="qa-scrim" aria-label="Close" onClick={close} tabIndex={-1} />}
 
@@ -266,5 +290,6 @@ export function QuickAnswers() {
         </span>
       </button>
     </div>
+    </>
   );
 }

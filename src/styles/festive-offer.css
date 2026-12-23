@@ -1,0 +1,152 @@
+/* Festive offer popup (components/site/FestiveOffer.tsx). Fetched with the
+   popup, never with the page. Only opacity and transform move, nothing loops,
+   and the site's reduced-motion rule (index.css) keeps it still. */
+
+/* ---- The <dialog>. Phones and short windows: a card along the bottom. ---- */
+.fo {
+  --g: 9px; /* bulb width: every part of a light is sized from it */
+  position: fixed;
+  inset: auto 12px 12px;
+  z-index: 70; /* over the Chat button (62), under the page transition (100) */
+  width: auto;
+  max-width: 420px;
+  height: auto;
+  margin: 0 auto;
+  padding: 0;
+  border: 0;
+  overflow: visible;
+  background: none;
+  color: #fff;
+  font-family: var(--font-sans);
+}
+.fo::backdrop { background: none; }
+
+/* The phone menu fills the screen, so step aside while it is open. */
+:root:has(header [aria-expanded='true']) .fo.is-sheet { visibility: hidden; }
+
+/* Computers: centred over a dimmed page. The dialog fills the screen, so a
+   click beside the card closes it. */
+.fo.is-card[open] {
+  --g: 14px;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  display: grid;
+  place-items: center;
+}
+.fo.is-card::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background: rgb(11 29 21 / 0.6);
+  animation: fo-fade 350ms both;
+}
+
+/* ---- The card ---- */
+.fo-panel {
+  position: relative;
+  max-height: calc(100dvh - 24px);
+  overflow: hidden auto;
+  padding: 66px 20px 23px;
+  border-radius: 24px;
+  background: linear-gradient(#0b1d15, #10281d 42%, #1f4b39);
+  /* The light edge keeps it easy to spot over the site's dark green sections. */
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.14), 0 24px 64px rgb(11 29 21 / 0.4);
+  outline: none;
+  animation: fo-in 350ms var(--ease-sq) both;
+  --rise: 24px;
+}
+.is-card .fo-panel {
+  width: min(760px, 100% - 48px);
+  padding: 148px 48px 25px;
+  border-radius: 28px;
+  --rise: 16px;
+}
+
+.fo-hills { position: absolute; inset: auto 0 0; width: 100%; height: 120px; }
+.is-card .fo-hills { height: 250px; }
+
+/* ---- Twelve lights ---- */
+.fo-lights { position: absolute; inset: 0 0 auto; aspect-ratio: 366 / 80; pointer-events: none; }
+.is-card .fo-lights { aspect-ratio: 760 / 140; }
+.fo-lights > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+
+/* Each one hangs from a point on the wire: cap, bulb (off), then the lit bulb
+   and its glow fading in on top. */
+.fo-light { position: absolute; }
+.fo-light::before,
+.fo-light::after,
+.fo-light b { content: ''; position: absolute; }
+.fo-light::before {
+  left: calc(var(--g) * -0.17);
+  top: -1px;
+  width: calc(var(--g) * 0.34);
+  height: calc(var(--g) * 0.46);
+  border-radius: 1.5px;
+  background: #5e7f70;
+}
+.fo-light::after {
+  left: calc(var(--g) * -0.5);
+  top: calc(var(--g) * 0.34);
+  width: var(--g);
+  height: calc(var(--g) * 1.12);
+  border-radius: 50%;
+  background: #2f5a48;
+}
+.fo-light b {
+  z-index: 1;
+  left: calc(var(--g) * -2.4);
+  top: calc(var(--g) * -1.5);
+  width: calc(var(--g) * 4.8);
+  height: calc(var(--g) * 4.8);
+  background:
+    radial-gradient(ellipse calc(var(--g) * 0.5) calc(var(--g) * 0.56), #fff6e0, #ffe3a1 60%, #e6c772 94%, #e6c77200),
+    radial-gradient(closest-side, #e6c77280, #e6c7722e 42%, #e6c77200);
+  animation: fo-fade 180ms calc(350ms + var(--i) * 55ms) both;
+}
+
+/* ---- Words and buttons ---- */
+.fo-copy { position: relative; }
+.fo-label { color: #e6c772; font-size: 14px; font-weight: 500; line-height: 18px; }
+.fo-title { margin-top: 4px; font-size: clamp(20px, 6.4vw, 25px); line-height: 1.1; letter-spacing: -0.044em; }
+.fo-text { margin-top: 8px; color: #c9d6ce; font-size: clamp(14px, 3.85vw, 15px); line-height: 22px; }
+.fo-actions { display: flex; align-items: center; gap: 24px; margin-top: 16px; font-size: 16px; font-weight: 500; line-height: 21px; }
+.fo-quote { padding: 14px 22px; border-radius: 999px; background: #fff; color: #1b4332; white-space: nowrap; }
+.fo-quote:hover { background: #d8f3dc; }
+.fo-later { padding: 12px 0; cursor: pointer; white-space: nowrap; }
+.fo-terms { color: #fff; text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
+.fo-x {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.12);
+  cursor: pointer;
+}
+.fo-x:hover { background: rgb(255 255 255 / 0.24); }
+
+.is-card .fo-label { font-size: 16px; line-height: 21px; }
+.is-card .fo-title { max-width: 470px; margin-top: 10px; font-size: 64px; line-height: 1; letter-spacing: -0.05em; }
+.is-card .fo-text { max-width: 400px; margin-top: 18px; font-size: 18px; line-height: 27px; }
+.is-card .fo-actions { gap: 28px; margin-top: 26px; font-size: 17px; line-height: 22px; }
+.is-card .fo-quote { padding: 16px 28px; }
+.is-card .fo-terms { margin-left: auto; color: #c9d6ce; font-size: 14px; font-weight: 400; }
+.is-card .fo-x { top: 20px; right: 20px; width: 40px; height: 40px; }
+
+/* ---- In and out ---- */
+@keyframes fo-fade { from { opacity: 0; } }
+@keyframes fo-in { from { opacity: 0; transform: translateY(var(--rise)); } }
+@keyframes fo-gone { to { opacity: 0; } }
+@keyframes fo-out { to { opacity: 0; transform: translateY(8px); } }
+.fo.is-closing::before { animation: fo-gone 200ms both; }
+.is-closing .fo-panel { animation: fo-out 200ms ease-in both; }
+@media (prefers-reduced-motion: reduce) {
+  .fo-light b { animation: none; } /* all twelve already on */
+}

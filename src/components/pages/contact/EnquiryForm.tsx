@@ -18,7 +18,7 @@ type Btn = 'idle' | 'sending' | 'tick' | 'sent';
  * Request → Sending → tick → Sent before the form folds into the success card.
  */
 export const EnquiryForm = () => {
-  const { status, error, form, fieldErrors, set, blurCheck, submit, reset } = useEnquiry();
+  const { status, error, form, fieldErrors, festive, set, blurCheck, submit, reset } = useEnquiry();
   const [btn, setBtn] = useState<Btn>('idle');
   const [done, setDone] = useState(false);
   const [shake, setShake] = useState<{ n: number; keys: (keyof FieldErrors)[] }>({ n: 0, keys: [] });
@@ -199,6 +199,34 @@ export const EnquiryForm = () => {
           </div>
 
           <div className="flex flex-col gap-5">
+            {/* They came from the festive offer popup (constants/offer.ts). */}
+            {festive && (
+              <div className="flex items-center gap-[14px] rounded-[14px] bg-cream px-4 py-[14px] text-[14px] leading-[1.5] text-[#2F4A3D] lg:-mt-3">
+                <svg width="40" height="40" viewBox="0 0 40 40" fill="none" aria-hidden="true" className="shrink-0">
+                  <radialGradient id="enq-glow">
+                    <stop stopColor="#E6C772" stopOpacity=".6" />
+                    <stop offset="1" stopColor="#E6C772" stopOpacity="0" />
+                  </radialGradient>
+                  <circle cx="20" cy="20" r="20" fill="#10281D" />
+                  <circle cx="20" cy="20" r="18" fill="url(#enq-glow)" />
+                  <path d="M20 0v11" stroke="#5E7F70" strokeWidth="1.2" />
+                  <path d="M20 10.5v4" stroke="#5E7F70" strokeWidth="4" />
+                  <ellipse cx="20" cy="20" rx="5.5" ry="6" fill="#FFE3A1" />
+                </svg>
+                <p>
+                  <span className="block text-[15px] font-semibold text-ink">Festive offer added</span>
+                  12 months free maintenance on new builds.{' '}
+                  <a
+                    href="/terms#festive-offer"
+                    target="_blank"
+                    rel="noopener"
+                    className="whitespace-nowrap text-ink underline underline-offset-3"
+                  >
+                    T&amp;Cs apply<span className="sr-only"> (opens in a new tab)</span>
+                  </a>
+                </p>
+              </div>
+            )}
             <div className="grid grid-cols-1 gap-5 lg:grid-cols-2 lg:gap-4">
               <FloatField
                 id="enq-name"

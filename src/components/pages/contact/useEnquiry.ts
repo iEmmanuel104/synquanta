@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { captureEvent } from '../../../lib/posthog';
 import { trackLead, trackContact, trackFormStart } from '../../../lib/facebook-pixel';
 import { attributionLine } from '../../../lib/attribution';
+import { offerClaimed } from '../../../constants/offer';
 
 /**
  * The contact form's data and side effects, moved here unchanged from
@@ -82,12 +83,14 @@ export const useEnquiry = () => {
   const [error, setError] = useState('');
   const [form, setForm] = useState(blank);
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
+  const [festive, setFestive] = useState(false); // came from the festive offer popup
 
   // Applied after mount, not in the initial state, so the prerendered HTML and
   // the first client render agree (no hydration mismatch on the select).
   useEffect(() => {
     const n = needFromUrl();
     if (n) setForm((f) => ({ ...f, need: n }));
+    setFestive(offerClaimed());
   }, []);
 
   // Fired once, the first time this visitor touches the form. A ref rather than
@@ -146,7 +149,8 @@ export const useEnquiry = () => {
       // The message field is optional in the UI, but the API requires a
       // non-empty message. Fall back to the selected "need" so a details-light
       // enquiry (name + email + need) still submits.
-      const message = `${form.message.trim() || `Interested in: ${form.need}`}\n\nSource: ${attributionLine()}`;
+      const offer = festive ? 'Festive offer: 12 months free maintenance on a new build\n' : '';
+      const message = `${form.message.trim() || `Interested in: ${form.need}`}\n\n${offer}Source: ${attributionLine()}`;
 
       const res = await fetch('/api/contact', {
         method: 'POST',
@@ -170,6 +174,7 @@ export const useEnquiry = () => {
         need: form.need,
         has_company: Boolean(form.company),
         has_phone: Boolean(form.phone),
+        festive_offer: festive,
       });
       // The same conversion, as Meta's `Lead` standard event, so Ads Manager can
       // attribute an enquiry to the ad that produced it and optimise delivery
@@ -191,5 +196,5 @@ export const useEnquiry = () => {
     setStatus('idle');
   };
 
-  return { status, error, form, fieldErrors, set, blurCheck, submit, reset };
+  return { status, error, form, fieldErrors, festive, set, blurCheck, submit, reset };
 };

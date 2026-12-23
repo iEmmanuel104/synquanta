@@ -24,7 +24,7 @@ import { LegalTemplate, type LegalSection, type SummarySentence } from '../compo
  */
 const SUMMARY: SummarySentence[] = [
   { text: 'These terms cover the website itself.', sections: [0, 4, 5, 7, 8] },
-  { text: 'Nothing here is a quote, an offer or a contract: if we work together, that is set out in a proposal we both agree.', sections: [1] },
+  { text: 'Apart from the festive offer in section 10, nothing here is a quote, an offer or a contract: if we work together, that is set out in a proposal we both agree.', sections: [1, 9] },
   { text: 'The words and designs on this site are ours, the client work shown belongs to those clients,', sections: [2] },
   { text: 'and we make no promise that everything on the site is complete or current.', sections: [3, 6] },
 ];
@@ -64,6 +64,10 @@ const SECTIONS: LegalSection[] = [
           on this site are provided for information. They are{' '}
           <strong>not a quote and not a binding offer</strong>. Every project is scoped
           and priced individually, in writing, before any work begins.
+        </p>
+        <p>
+          The one exception is the festive offer in section 10, on the terms set out
+          there.
         </p>
         <p>
           Nothing on this site is legal, financial or professional advice for your
@@ -181,6 +185,24 @@ const SECTIONS: LegalSection[] = [
       </>
     ),
   },
+  // The popup and the contact form link here (constants/offer.ts). Keep this
+  // section until the last client who took the offer has had their 12 months.
+  {
+    id: 'festive-offer',
+    title: '10. Festive offer: 12 months free maintenance',
+    body: (
+      <>
+        <p>
+          Request a quote for a new build by <strong>15 January 2027</strong> and, if you
+          go ahead, maintenance is free for 12 months from launch.
+        </p>
+        <p>
+          Your written quote sets out what it covers. Hosting, domains and new features
+          are not included.
+        </p>
+      </>
+    ),
+  },
 ];
 
 export const TermsPage = () => {
@@ -202,8 +224,8 @@ export const TermsPage = () => {
         title="Terms of Use"
         sub="The terms for using this website. Project work is contracted separately."
         summary={SUMMARY}
-        lastUpdated="7 August 2026"
-        lastUpdatedIso="2026-08-07"
+        lastUpdated="23 December 2026"
+        lastUpdatedIso="2026-12-23"
         sections={SECTIONS}
       />
     </>
