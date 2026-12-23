@@ -125,6 +125,7 @@ export const PageTransition = () => {
   return (
     <div
       ref={sheet}
+      data-page-sheet="" // the festive offer waits while it is up (offerPopup.ts)
       aria-hidden="true"
       className="pointer-events-none fixed inset-0 z-[100] flex items-center justify-center rounded-t-[32px] bg-ink"
       style={{ visibility: 'hidden' }}

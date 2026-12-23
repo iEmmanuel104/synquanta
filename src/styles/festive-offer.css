@@ -1,6 +1,6 @@
-/* Festive offer popup (components/site/FestiveOffer.tsx). Fetched with the
-   popup, never with the page. Only opacity and transform move, nothing loops,
-   and the site's reduced-motion rule (index.css) keeps it still. */
+/* Festive offer popup. Part of its script (components/site/offerPopup.ts), never
+   of the page's own styles. Only opacity and transform move, nothing loops, and
+   the site's reduced-motion rule (index.css) keeps it still. */
 
 /* ---- The <dialog>. Phones and short windows: a card along the bottom. ---- */
 .fo {
@@ -42,7 +42,6 @@
   position: fixed;
   inset: 0;
   background: rgb(11 29 21 / 0.6);
-  animation: fo-fade 350ms both;
 }
 
 /* ---- The card ---- */
@@ -56,14 +55,11 @@
   /* The light edge keeps it easy to spot over the site's dark green sections. */
   box-shadow: 0 0 0 1px rgb(255 255 255 / 0.14), 0 24px 64px rgb(11 29 21 / 0.4);
   outline: none;
-  animation: fo-in 350ms var(--ease-sq) both;
-  --rise: 24px;
 }
 .is-card .fo-panel {
   width: min(760px, 100% - 48px);
   padding: 148px 48px 25px;
   border-radius: 28px;
-  --rise: 16px;
 }
 
 .fo-hills { position: absolute; inset: auto 0 0; width: 100%; height: 120px; }
@@ -105,7 +101,6 @@
   background:
     radial-gradient(ellipse calc(var(--g) * 0.5) calc(var(--g) * 0.56), #fff6e0, #ffe3a1 60%, #e6c772 94%, #e6c77200),
     radial-gradient(closest-side, #e6c77280, #e6c7722e 42%, #e6c77200);
-  animation: fo-fade 180ms calc(350ms + var(--i) * 55ms) both;
 }
 
 /* ---- Words and buttons ---- */
@@ -140,13 +135,46 @@
 .is-card .fo-terms { margin-left: auto; color: #c9d6ce; font-size: 14px; font-weight: 400; }
 .is-card .fo-x { top: 20px; right: 20px; width: 40px; height: 40px; }
 
-/* ---- In and out ---- */
-@keyframes fo-fade { from { opacity: 0; } }
-@keyframes fo-in { from { opacity: 0; transform: translateY(var(--rise)); } }
-@keyframes fo-gone { to { opacity: 0; } }
-@keyframes fo-out { to { opacity: 0; transform: translateY(8px); } }
-.fo.is-closing::before { animation: fo-gone 200ms both; }
-.is-closing .fo-panel { animation: fo-out 200ms ease-in both; }
+/* ---- In and out ----
+   offerPopup.ts adds .is-in to start the entrance. Phones: the card slides up
+   from under the screen's edge, solid from the start. Computers: the page dims,
+   the card rises and turns solid, and only then do its words come in, so they
+   never sit on top of the page's own. The lights come on along the wire as it
+   settles. Transitions rather than keyframes, so closing it halfway in turns it
+   around instead of making it jump. */
+.fo.is-card::before { opacity: 0; transition: opacity 450ms ease-out; }
+.fo-panel {
+  opacity: 0; /* for one frame: keeps it out of the page's loading score */
+  transform: translateY(calc(100% + 12px));
+  transition: opacity 1ms, transform 600ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+.is-card .fo-panel {
+  transform: translateY(40px) scale(0.96);
+  transition: opacity 130ms linear, transform 600ms var(--ease-sq);
+}
+.is-card .fo-copy {
+  opacity: 0;
+  transform: translateY(16px);
+  transition: opacity 240ms ease-out 100ms, transform 560ms var(--ease-sq) 100ms;
+}
+.fo-light b {
+  opacity: 0;
+  transform: scale(0.4);
+  transition: opacity 280ms ease-out, transform 420ms var(--ease-sq);
+  transition-delay: calc(260ms + var(--i) * 45ms);
+}
+.fo.is-in::before { opacity: 1; }
+.is-in .fo-panel,
+.is-in .fo-copy,
+.is-in .fo-light b { opacity: 1; transform: none; }
+
+.fo.is-closing::before { opacity: 0; transition: opacity 200ms; }
+.is-closing .fo-panel {
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity 200ms ease-in, transform 200ms ease-in;
+}
 @media (prefers-reduced-motion: reduce) {
-  .fo-light b { animation: none; } /* all twelve already on */
+  .is-card .fo-copy,
+  .fo-light b { transition: none; } /* there at once, all twelve on */
 }

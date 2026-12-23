@@ -176,9 +176,10 @@ const SECTIONS: LegalSection[] = [
           So that it does not repeat itself, the site keeps a few notes in your browser:
           that you have seen the festive offer, whether you chose to request a quote, and
           that the Quick answers panel has already opened. Until you close the tab it also
-          remembers how you reached the site and whether you have a chat open. These notes
-          stay in your browser, unless you send an enquiry: then we are told how you
-          reached the site and whether you came from the offer, as above.
+          remembers how you reached the site and whether you have a chat open. While a
+          page is still loading it notes what you do with the offer, for the analytics
+          above. The other notes stay in your browser, unless you send an enquiry: then we
+          are told how you reached the site and whether you came from the offer, as above.
         </p>
 
         <h3>Server logs</h3>

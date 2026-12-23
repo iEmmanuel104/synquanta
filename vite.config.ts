@@ -1,4 +1,4 @@
-import { defineConfig, type Plugin, type Rollup } from 'vite'
+import { build, defineConfig, type Plugin, type Rollup } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import { vitePrerenderPlugin } from 'vite-prerender-plugin'
@@ -54,6 +54,38 @@ function scriptAfterPhoto(): Plugin {
   }
 }
 
+/**
+ * The festive offer popup is a script of its own that every page asks for before the
+ * site's script, so it can show as soon as the page does. It is built apart, and
+ * nothing imports it: if it is blocked or fails to load, only the popup is missing.
+ */
+function offerPopup(): Plugin {
+  let src = '/src/components/site/offerPopup.ts' // as it is while developing
+  let building = false
+  return {
+    name: 'synquanta:offer-popup',
+    configResolved(config) {
+      building = config.command === 'build'
+    },
+    async buildStart() {
+      if (!building) return
+      const { output } = (await build({
+        configFile: false,
+        publicDir: false,
+        logLevel: 'warn',
+        build: {
+          write: false,
+          rollupOptions: { input: `.${src}`, output: { entryFileNames: 'assets/offer-[hash].js' } },
+        },
+      })) as Rollup.RollupOutput
+      this.emitFile({ type: 'asset', fileName: output[0].fileName, source: output[0].code })
+      src = `/${output[0].fileName}`
+    },
+    transformIndexHtml: (html) =>
+      html.replace('<script type="module"', `<script type="module" async fetchpriority="high" src="${src}"></script>\n    $&`),
+  }
+}
+
 // https://vitejs.dev/config/
 // Deliberately default Vite chunking — no vendor splitting. The old 7-way split
 // meant 7 modulepreloaded scripts on the critical path, and Safari is the
@@ -91,6 +123,7 @@ export default defineConfig({
     react(),
     tailwindcss(),
     scriptAfterPhoto(),
+    offerPopup(),
     vitePrerenderPlugin({ renderTarget: '#root', prerenderScript: '/src/entry-prerender.tsx' }),
     inlineCss(),
   ],

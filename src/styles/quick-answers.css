@@ -29,10 +29,11 @@ html:not(.sq-chat-live) #chat-application {
   cursor: pointer;
   box-shadow: 0 10px 30px rgb(16 40 29 / 0.25);
   transition: transform 200ms var(--ease-sq), background 160ms;
+  /* Springs in as the page appears. Not started by the script: the button would
+     already be showing by then, and blink off to make its entrance. */
+  animation: qa-arrive 900ms var(--qa-spring) 450ms both;
 }
 .qa-launcher:hover { transform: translateY(-2px); background: var(--color-night); }
-.qa-launcher.qa-arrive { animation: qa-arrive 900ms var(--qa-spring) 450ms both; }
-.qa-launcher.qa-arrive .qa-launcher-icon { animation: qa-spin 700ms cubic-bezier(.34, 1.56, .64, 1) 700ms both; }
 .qa-ic { position: absolute; inset: 0; display: grid; place-items: center; transition: opacity 250ms, transform 300ms var(--qa-back); }
 .qa-ic-x { opacity: 0; transform: rotate(-90deg); }
 .qa-launcher.is-open .qa-ic-chat { opacity: 0; transform: rotate(90deg); }
@@ -59,6 +60,7 @@ html:not(.sq-chat-live) #chat-application {
   place-items: center;
   background: #fff;
   color: var(--color-ink);
+  animation: qa-spin 700ms cubic-bezier(.34, 1.56, .64, 1) 700ms both;
 }
 
 .qa-root {
@@ -233,8 +235,8 @@ html:not(.sq-chat-live) #chat-application {
 
 @media (prefers-reduced-motion: reduce) {
   .qa-teaser-wrap, .qa-panel, .qa-view, .qa-chip, .qa-scrim, .qa-intro, .qa-foot,
-  .qa-launcher.qa-arrive, .qa-panel .qa-head .qa-avatar { animation: qa-fade 150ms both; }
-  .qa-word > span, .qa-word > .qa-wave, .qa-chip svg, .qa-launcher.qa-arrive .qa-launcher-icon { animation: none; }
+  .qa-launcher, .qa-panel .qa-head .qa-avatar { animation: qa-fade 150ms both; }
+  .qa-word > span, .qa-word > .qa-wave, .qa-chip svg, .qa-launcher-icon { animation: none; }
   .qa-ring { display: none; }
   .qa-ic { transition: opacity 150ms; transform: none !important; }
   .qa-teaser, .qa-chip svg { transition: none; }
