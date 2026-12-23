@@ -39,6 +39,21 @@ function inlineCss(): Plugin {
   }
 }
 
+/**
+ * Fetch the site's script after the page's own photo and fonts. The prerendered page
+ * is complete without it, but the browser asks for both at the same priority, so on
+ * phones the photo (what visitors are waiting for) often arrived behind 210KB of
+ * script. Vite drops extra attributes from the script tag, so this adds it here.
+ */
+function scriptAfterPhoto(): Plugin {
+  return {
+    name: 'synquanta:script-after-photo',
+    apply: 'build',
+    transformIndexHtml: (html) =>
+      html.replace(/<(script type="module"|link rel="modulepreload") /g, '<$1 fetchpriority="low" '),
+  }
+}
+
 // https://vitejs.dev/config/
 // Deliberately default Vite chunking — no vendor splitting. The old 7-way split
 // meant 7 modulepreloaded scripts on the critical path, and Safari is the
@@ -75,6 +90,7 @@ export default defineConfig({
   plugins: [
     react(),
     tailwindcss(),
+    scriptAfterPhoto(),
     vitePrerenderPlugin({ renderTarget: '#root', prerenderScript: '/src/entry-prerender.tsx' }),
     inlineCss(),
   ],
