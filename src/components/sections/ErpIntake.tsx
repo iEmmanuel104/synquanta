@@ -422,10 +422,11 @@ export const ErpIntake = ({
         <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-full bg-cream">
           <CheckCircle2 className="h-8 w-8 text-forest" aria-hidden="true" />
         </div>
-        <h3 className="mb-3 text-2xl font-medium tracking-[-0.5px] text-ink lg:text-[28px]">
+        {/* ph-no-capture: their name and email stay out of PostHog's visit recordings. */}
+        <h3 className="ph-no-capture mb-3 text-2xl font-medium tracking-[-0.5px] text-ink lg:text-[28px]">
           Thanks{f.name ? `, ${f.name.trim().split(' ')[0]}` : ''}. That’s with our team now.
         </h3>
-        <p className="mx-auto max-w-lg text-base leading-relaxed text-body">
+        <p className="ph-no-capture mx-auto max-w-lg text-base leading-relaxed text-body">
           {wantsSession
             ? 'We’ll email you within one working day to confirm a time for your session. '
             : 'We’ll read your answers and email you within one working day with our first thoughts and next steps. '}

@@ -37,6 +37,13 @@ export async function initPostHog() {
     // No surveys exist, and their script is 52KB on every visit. Remove this line
     // before creating one in PostHog, or it won't show.
     disable_surveys: true,
+    // PostHog also records visits. Two things stay out of the recordings: typed text,
+    // and the live chat window. Wherever else a page shows people their own details
+    // back, add class "ph-no-capture". /privacy promises all three.
+    session_recording: {
+      maskAllInputs: true,
+      blockSelector: '#smartsupp-widget-container, #chat-application',
+    },
   });
   instance = posthog;
   // Flush anything that fired before the SDK finished loading — pageviews

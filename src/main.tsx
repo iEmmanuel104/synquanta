@@ -46,7 +46,7 @@ if (canonical && new URL(canonical.href).pathname === window.location.pathname) 
 // deferring — the first $pageview is queued by capturePageview(), and fbq's own
 // stub queues anything fired before fbevents.js lands.
 if (typeof window !== 'undefined') {
-  // Live chat: loads on first interaction or 6s after page load (lib/smartsupp.ts).
+  // Live chat: loads when Quick answers or a chat opens (lib/smartsupp.ts).
   initSmartsupp()
 
   const ric =

@@ -165,7 +165,8 @@ export const EnquiryForm = () => {
           >
             That&rsquo;s with us now.
           </h2>
-          <p className="max-w-[576px] text-[16px] leading-[1.5] text-body lg:text-[17px]">
+          {/* ph-no-capture: their name and email stay out of PostHog's visit recordings. */}
+          <p className="ph-no-capture max-w-[576px] text-[16px] leading-[1.5] text-body lg:text-[17px]">
             Thanks{form.name ? `, ${form.name.split(' ')[0]}` : ''}. We&rsquo;ll read through{' '}
             {form.company || 'your project'} and reply to{' '}
             <span className="font-medium text-ink">{form.email || 'your email'}</span> shortly.
