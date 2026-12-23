@@ -2,12 +2,14 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
+<!-- Served at /brand-kit, without a trailing slash, so relative links need the folder spelled out. -->
+<base href="/brand-kit/" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>SynQuanta Brand Kit: Orbit Atom</title>
 <link rel="icon" type="image/svg+xml" href="orbit-atom-favicon.svg" />
 <style>
-  @font-face { font-family:'Inter'; src:url('../fonts/Inter-Variable.ttf') format('truetype'); font-weight:300 700; font-display:swap; }
-  @font-face { font-family:'JetBrains Mono'; src:url('../fonts/JetBrainsMono-Variable.ttf') format('truetype'); font-weight:300 700; font-display:swap; }
+  @font-face { font-family:'Inter'; src:url('/fonts/inter.woff2') format('woff2'); font-weight:300 700; font-display:swap; }
+  @font-face { font-family:'JetBrains Mono'; src:url('/fonts/jetbrains-mono.woff2') format('woff2'); font-weight:300 700; font-display:swap; }
   :root{
     --forest-deep:#1B4332; --forest-primary:#2D6A4F; --sage-medium:#40916C;
     --sage-light:#52B788; --mint-soft:#74C69D; --mint-pale:#95D5B2;
