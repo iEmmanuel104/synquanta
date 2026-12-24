@@ -8,6 +8,7 @@ import { initPostHog } from './lib/posthog'
 import { initFacebookPixel } from './lib/facebook-pixel'
 import { clearBoot, keepBoot } from './motion/boot'
 import { initSmartsupp } from './lib/smartsupp'
+import { siteCss } from './lib/siteCss'
 
 const root = document.getElementById('root')!
 const app = (
@@ -36,7 +37,7 @@ if (canonical && new URL(canonical.href).pathname === window.location.pathname) 
   hydrateRoot(root, app)
 } else {
   clearBoot()
-  createRoot(root).render(app)
+  void siteCss().then(() => createRoot(root).render(app)) // the styles that came with the page are the home page's
 }
 
 // Analytics is non-critical: load + init posthog-js and the Meta Pixel only
@@ -51,11 +52,12 @@ if (typeof window !== 'undefined') {
 
   const ric =
     window.requestIdleCallback ?? ((cb: () => void) => window.setTimeout(cb, 2000))
-  const analytics = () =>
+  const afterLoad = () =>
     ric(() => {
+      void siteCss() // ready for the next page
       void initPostHog()
       initFacebookPixel()
     })
-  if (document.readyState === 'complete') analytics()
-  else window.addEventListener('load', analytics, { once: true })
+  if (document.readyState === 'complete') afterLoad()
+  else window.addEventListener('load', afterLoad, { once: true })
 }

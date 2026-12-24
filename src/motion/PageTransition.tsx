@@ -4,6 +4,7 @@ import { gsap, ScrollTrigger, prefersReducedMotion } from './gsap';
 import { useLenis } from './SmoothScroll';
 import { setCovered } from './pageEnter';
 import { clearBoot } from './boot';
+import { siteCss } from '../lib/siteCss';
 
 /**
  * Site-wide page transition (Motion system board, section 1).
@@ -30,15 +31,25 @@ export const PageTransition = () => {
   const tl = useRef<gsap.core.Timeline | null>(null);
   const firstNav = useRef(true);
   const pending = useRef<string | null>(null);
+  const turn = useRef(0);
 
   const hideSheet = () => {
     gsap.set(sheet.current, { autoAlpha: 0, yPercent: 100 });
     setCovered(false);
   };
 
-  const go = (to: string, instant: boolean) => {
-    clearBoot();
+  const go = async (to: string, instant: boolean) => {
+    const mine = ++turn.current;
     pending.current = to;
+    // The other page's styles: nearly always here already, and the wait is never seen, the sheet covers it.
+    const styled = await Promise.race([siteCss(), new Promise<boolean>((done) => setTimeout(done, 4000, false))]);
+    if (mine !== turn.current || pending.current !== to) return; // another click or the back button came first
+    if (!styled) {
+      hideSheet();
+      window.location.assign(to); // no styles to be had: load the page the normal way, it brings its own
+      return;
+    }
+    clearBoot();
     navigate(to);
     if (instant) hideSheet();
   };
