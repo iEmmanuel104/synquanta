@@ -71,3 +71,6 @@ marketing/erp/audio/
 marketing/erp/assets/
 marketing/erp/stage.html
 marketing/erp/.chrome-*
+
+# Launch film videos: on Cloudflare R2, see scripts/upload-films.sh
+film-videos/
