@@ -10,7 +10,7 @@ import type { FaqItem } from '../types';
  */
 
 /** Where the videos are (scripts/upload-films.sh). The host is also in the CSP, security-headers.json. */
-export const filmVideos = 'https://media.joshuasol.com/launch-films/v1';
+export const filmVideos = 'https://media.synquanta.com/launch-films/v1';
 
 export type FilmKind = 'designed' | '3d';
 
