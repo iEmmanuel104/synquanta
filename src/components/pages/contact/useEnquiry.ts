@@ -78,6 +78,47 @@ export const noteEmailClick = () => {
   trackContact({ content_category: 'email' });
 };
 
+interface Enquiry {
+  name: string;
+  email: string;
+  company?: string;
+  phone?: string;
+  need: string;
+  message: string;
+  /** The honeypot field. */
+  website: string;
+}
+
+/**
+ * Send an enquiry (this form and the launch films one). Adds where the visitor
+ * came from, and records Meta's `Lead` once it has gone through. Throws with a
+ * message for the visitor when it has not.
+ */
+export const sendEnquiry = async ({ message, company = '', phone = '', ...rest }: Enquiry) => {
+  const res = await fetch('/api/contact', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      ...rest,
+      company,
+      phone,
+      message: `${message}\n\nSource: ${attributionLine()}`,
+      pageUrl: window.location.href.slice(0, 500),
+    }),
+  }).catch(() => {
+    // No connection: the browser's own wording ("Failed to fetch") helps nobody.
+    throw new Error(SEND_FAILED);
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error || SEND_FAILED);
+  // The conversion, as Meta's `Lead` standard event, so Ads Manager can
+  // attribute an enquiry to the ad that produced it and optimise delivery
+  // toward people who enquire. Fired only AFTER the request succeeds: a
+  // Lead recorded on a failed submission trains the algorithm on nothing.
+  // Deliberately no email, name or message: Meta receives the category only.
+  trackLead({ content_category: rest.need });
+};
+
 export const useEnquiry = () => {
   const [status, setStatus] = useState<Status>('idle');
   const [error, setError] = useState('');
@@ -149,25 +190,8 @@ export const useEnquiry = () => {
       // The message field is optional in the UI, but the API requires a
       // non-empty message. Fall back to the selected "need" so a details-light
       // enquiry (name + email + need) still submits.
-      const offer = festive ? 'Festive offer: 12 months free maintenance on a new build\n' : '';
-      const message = `${form.message.trim() || `Interested in: ${form.need}`}\n\n${offer}Source: ${attributionLine()}`;
-
-      const res = await fetch('/api/contact', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          name: form.name,
-          email: form.email,
-          company: form.company,
-          phone: form.phone,
-          need: form.need,
-          message,
-          pageUrl: window.location.href.slice(0, 500),
-          website: form.website,
-        }),
-      });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(data.error || SEND_FAILED);
+      const offer = festive ? '\n\nFestive offer: 12 months free maintenance on a new build' : '';
+      await sendEnquiry({ ...form, message: `${form.message.trim() || `Interested in: ${form.need}`}${offer}` });
       // Conversion event so submissions are visible in PostHog (not just
       // pageviews). No PII beyond the need category + whether a company was given.
       captureEvent('contact_form_submitted', {
@@ -176,12 +200,6 @@ export const useEnquiry = () => {
         has_phone: Boolean(form.phone),
         festive_offer: festive,
       });
-      // The same conversion, as Meta's `Lead` standard event, so Ads Manager can
-      // attribute an enquiry to the ad that produced it and optimise delivery
-      // toward people who enquire. Fired only AFTER the request succeeds: a
-      // Lead recorded on a failed submission trains the algorithm on nothing.
-      // Deliberately no email, name or message: Meta receives the category only.
-      trackLead({ content_category: form.need });
       setStatus('sent');
     } catch (err) {
       setError(err instanceof Error ? err.message : SEND_FAILED);
