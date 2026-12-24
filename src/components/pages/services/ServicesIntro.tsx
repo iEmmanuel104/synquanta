@@ -81,8 +81,8 @@ export const ServicesIntro = () => {
         </h1>
         <div className="mt-5 flex flex-col gap-5 lg:mt-10 lg:flex-row lg:items-end lg:justify-between">
           <p data-intro-after data-intro className="max-w-[560px] text-[17px] leading-[1.5] text-body lg:text-xl">
-            Web and mobile products, custom ERP, AI integrations and systems, blockchain and architecture. We start by
-            working out what should actually exist.
+            Web and mobile products, custom ERP, AI integrations and systems, blockchain, architecture and launch films.
+            We start by working out what should actually exist.
           </p>
           <Link
             data-intro-after

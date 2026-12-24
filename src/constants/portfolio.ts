@@ -12,7 +12,8 @@ export const portfolioTypes: { id: PortfolioType; label: string }[] = [
  * Selected client work, newest first. Screenshots are static, captured live at
  * 1440×900 and stored under /public/screens. `url` links to the live product
  * and opens in a new tab; leave it out when the product is no longer live
- * (Nevelline's domain stopped resolving, so it has none).
+ * (Nevelline's domain stopped resolving, so it has none). The last entry is our
+ * own films, not client work, and says so.
  */
 export const portfolioProjects: PortfolioProject[] = [
   {
@@ -121,5 +122,16 @@ export const portfolioProjects: PortfolioProject[] = [
     blurb:
       'A fashion storefront built around seasonal collections, with a checkout that gets out of the way.',
     tags: ['Fashion', 'E-commerce'],
+  },
+  {
+    slug: 'launch-films',
+    logo: '/brand-kit/png/app-icon-180.png',
+    name: 'Launch Films',
+    category: 'Film · Our own products',
+    types: [],
+    image: '/films/missing-room.jpg',
+    page: { to: '/launch-films', label: 'Watch the films' },
+    blurb: 'Six 30-second films for things we made ourselves, designed and in 3D. We can make one for yours.',
+    tags: ['Film', '3D'],
   },
 ];

@@ -20,7 +20,7 @@ interface FaqAnswersProps {
 /**
  * Answers: a sticky aside (topic index that scroll-spies the list, and the
  * "Still stuck?" card) beside the accordion. Searching collapses the
- * non-matches (300ms), opens the first match and adds a "Show all 9" row.
+ * non-matches (300ms), opens the best match and adds a "Show all" row.
  * Mobile: the search field follows you under the header while the answers
  * are on screen, and a "Still stuck? Email us" pill sticks to the bottom.
  */
@@ -36,12 +36,13 @@ export const FaqAnswers = ({ query, setQuery }: FaqAnswersProps) => {
   const matched = faqs.map((f) => matchesQuery(f, query));
   const matchCount = matched.filter(Boolean).length;
   const hidden = faqs.length - matchCount;
-  const firstMatch = ORDER.find((i) => matched[i]) ?? -1;
+  // A question that asks it beats an answer that only mentions it.
+  const bestMatch = ORDER.find((i) => matchesQuery({ q: faqs[i].q, a: '' }, query)) ?? ORDER.find((i) => matched[i]) ?? -1;
   const key = matched.map((m) => (m ? 1 : 0)).join('');
 
-  // Searching opens the first match.
+  // Searching opens the best match.
   useEffect(() => {
-    if (searching && firstMatch !== -1) setOpen(firstMatch);
+    if (searching && bestMatch !== -1) setOpen(bestMatch);
   }, [query]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Collapse non-matches / bring matches back.

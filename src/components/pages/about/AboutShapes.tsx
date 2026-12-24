@@ -1,9 +1,10 @@
 import { useRef } from 'react';
 import { Link } from 'react-router-dom';
-import { FlaskConical, Layers, Monitor, Puzzle, Smartphone, Sparkles, type LucideIcon } from 'lucide-react';
+import { Clapperboard, FlaskConical, Layers, Monitor, Puzzle, Smartphone, Sparkles, type LucideIcon } from 'lucide-react';
 import { gsap, MQ, ScrollTrigger, useGSAP } from '../../../motion/gsap';
+import { Picture } from '../../ui/Picture';
 
-type Loop = 'stack' | 'blink' | 'vibrate' | 'click' | 'twinkle' | 'bubbles';
+type Loop = 'stack' | 'blink' | 'vibrate' | 'click' | 'twinkle' | 'bubbles' | 'clap';
 
 interface Tile {
   key: string;
@@ -118,15 +119,23 @@ const buildLoop = (tile: HTMLElement, loop: Loop) => {
       tl.fromTo(b, { y: 0, opacity: 0 }, { keyframes: { y: [0, -8, -16], opacity: [0, 1, 0] }, duration: 1, stagger: 0.3, ease: 'none' });
       break;
     }
+    case 'clap': {
+      const arm = icon.querySelectorAll('path:not(:last-child)');
+      tl.to(arm, { rotation: -16, svgOrigin: '3 11', duration: 0.3, ease: 'power2.out' })
+        .to(arm, { rotation: 0, svgOrigin: '3 11', duration: 0.14, ease: 'power3.in' })
+        .to(icon, { y: 1.5, duration: 0.07, yoyo: true, repeat: 1, ease: 'none' });
+      break;
+    }
   }
   return tl;
 };
 
 /**
  * The shapes this usually takes: six tiles in a bento (desktop) or masonry
- * (mobile). Tiles rise in a diagonal wave (70ms apart). Each icon has its own
+ * (mobile), and a wide one under them for the launch film. Tiles rise in a diagonal wave (70ms apart). Each icon has its own
  * small loop: layers stack, the monitor blinks a cursor, the phone vibrates,
- * the puzzle piece clicks in, the sparkle twinkles, the flask bubbles. Desktop
+ * the puzzle piece clicks in, the sparkle twinkles, the flask bubbles, the
+ * clapperboard claps. Desktop
  * plays a loop once when the bento arrives and while a tile is hovered; mobile
  * plays it while the tile is centred. Reduced motion: static.
  */
@@ -204,7 +213,7 @@ export const AboutShapes = () => {
 
         <ul
           data-bento
-          className="grid grid-cols-2 grid-rows-[minmax(150px,auto)_minmax(236px,auto)_8px_minmax(216px,auto)_auto] gap-3 lg:col-span-2 lg:grid-cols-4 lg:grid-rows-[270px_270px] lg:gap-4"
+          className="grid grid-cols-2 grid-rows-[minmax(150px,auto)_minmax(236px,auto)_8px_minmax(216px,auto)_auto] gap-3 lg:col-span-2 lg:grid-cols-4 lg:grid-rows-[270px_270px_270px] lg:gap-4"
         >
           {TILES.map((t) => {
             const dark = t.key === 'platforms';
@@ -250,6 +259,42 @@ export const AboutShapes = () => {
               </li>
             );
           })}
+          {/* Frames from our own films: one on phones and narrow computers, two when there is room. */}
+          <li
+            data-tile="clap"
+            className="relative col-span-2 row-start-6 flex flex-col overflow-hidden rounded-[20px] bg-night lg:col-span-4 lg:row-start-3 lg:flex-row-reverse lg:rounded-3xl"
+          >
+            <div className="flex gap-1 lg:min-w-0 lg:flex-1">
+              <Picture
+                src="/films/estateos.jpg"
+                alt=""
+                loading="lazy"
+                phone
+                className="aspect-video w-full object-cover lg:aspect-auto lg:h-[270px] lg:w-0 lg:flex-1 xl:w-[480px] xl:flex-none"
+              />
+              <Picture src="/films/the-sketch.jpg" alt="" loading="lazy" className="hidden h-[270px] w-0 flex-1 object-cover xl:block" />
+            </div>
+            <div className="flex gap-4 p-5 lg:w-[400px] lg:shrink-0 lg:flex-col lg:justify-end lg:gap-3.5 lg:p-8">
+              <span
+                aria-hidden="true"
+                className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-white/10 text-mint lg:size-12 lg:rounded-[14px]"
+              >
+                <Clapperboard data-icon strokeWidth={1.75} className="size-5 overflow-visible lg:size-[22px]" />
+              </span>
+              <div className="flex flex-col items-start gap-1.5 lg:gap-3.5">
+                <h3 className="text-lg font-medium leading-[1.3] text-white lg:text-[22px]">Launch films</h3>
+                <p className="text-[15px] leading-[1.5] text-cream lg:text-base">
+                  Thirty seconds that show people what you built, ready for launch day.
+                </p>
+                <Link
+                  to="/launch-films"
+                  className="border-b border-white pb-[3px] text-[15px] font-medium leading-tight text-white transition-colors after:absolute after:inset-0 hover:border-mint hover:text-mint focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-mint lg:text-base"
+                >
+                  Watch the films
+                </Link>
+              </div>
+            </div>
+          </li>
         </ul>
 
         <div className="pt-3 lg:col-start-2 lg:row-start-1 lg:pt-0">

@@ -9,6 +9,7 @@ const useIso = typeof window !== 'undefined' ? useLayoutEffect : useEffect;
 /** Phrases in the answers that link elsewhere on this page only. */
 const LINKS: [string, string][] = [
   ['Portfolio page', '/portfolio'],
+  ['Launch films page', '/launch-films'],
   ['contact page', '/contact'],
 ];
 

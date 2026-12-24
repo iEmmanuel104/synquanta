@@ -23,7 +23,10 @@ export interface Film {
   seconds: number;
 }
 
-/** The first one opens the page. The rest are the grid, in this order. */
+/**
+ * The first one opens the page. The rest are the grid, in this order. The FAQ and
+ * the Portfolio say how many there are in words (constants/faq.ts, portfolio.ts).
+ */
 export const films: Film[] = [
   {
     slug: 'missing-room',
@@ -139,6 +142,15 @@ export const filmDays: { day: number; title: string; text: string; alt: string }
     alt: 'The finished app on a phone, with a message saying “Sam said yes”',
   },
 ];
+
+const priceOf = (kind: FilmKind) => usd(filmPrices.find((p) => p.kind === kind)!.usd);
+
+/** Price and time in short, for the FAQ, so it can't disagree with this page. */
+export const filmFacts = {
+  designed: priceOf('designed'),
+  threeD: priceOf('3d'),
+  days: filmDays[filmDays.length - 1].day,
+};
 
 export const filmFaqs: FaqItem[] = [
   {

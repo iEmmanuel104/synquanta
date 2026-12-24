@@ -3,6 +3,8 @@ import { Link } from 'react-router-dom';
 import { gsap, MQ, ScrollTrigger, useGSAP } from '../../../motion/gsap';
 import { scrollToTarget, useLenis } from '../../../motion/SmoothScroll';
 import { services } from '../../../constants';
+import { Picture } from '../../ui/Picture';
+import { FilmClip, PlayMark } from '../films/FilmClip';
 import { DigitRoll } from './DigitRoll';
 
 const TOTAL = String(services.length).padStart(2, '0');
@@ -12,8 +14,9 @@ const TOTAL = String(services.length).padStart(2, '0');
  * progress) sticks while the list scrolls; the row crossing the viewport
  * centre becomes active (white, mint bar), the counter rolls, the art
  * cross-fades and slides to that service's illustration while the outgoing
- * one parks small behind on the left, and the progress bar steps 1/8.
- * Clicking a row smooth-scrolls it to the centre.
+ * one parks small behind on the left, and the progress bar steps 1/9.
+ * Clicking a row smooth-scrolls it to the centre. Launch films fill the card
+ * with a frame of our own ad, which plays while that row is active.
  * Mobile: no pin; a slim counter bar sticks under the header, each card shows
  * its illustration inline (small float loop) and fades up.
  *
@@ -107,22 +110,40 @@ export const Catalogue = () => {
                   className="absolute -left-10 top-5 h-[360px] w-[240px] rounded-[20px] bg-[#C5EBCF] transition-opacity duration-500 motion-reduce:transition-none"
                   style={{ opacity: i === parked && i !== active ? 0.35 : 0 }}
                 >
-                  <img src={s.illustration} alt="" loading="lazy" className="h-full w-full object-contain" />
+                  {s.film ? (
+                    <Picture src={s.illustration} alt="" loading="lazy" className="h-full w-full rounded-[20px] object-cover" />
+                  ) : (
+                    <img src={s.illustration} alt="" loading="lazy" className="h-full w-full object-contain" />
+                  )}
                 </div>
               ))}
-              {services.map((s, i) => (
-                <img
-                  key={`a-${s.id}`}
-                  src={s.illustration}
-                  alt=""
-                  loading={i < 2 ? 'eager' : 'lazy'}
-                  className="absolute left-10 top-5 h-[360px] w-[440px] object-contain transition-[opacity,transform] duration-500 ease-[cubic-bezier(.22,1,.36,1)] motion-reduce:transition-none"
-                  style={{
-                    opacity: i === active ? 1 : 0,
-                    transform: `translateX(${i === active ? 0 : i > active ? 40 : -40}px)`,
-                  }}
-                />
-              ))}
+              {services.map((s, i) =>
+                s.film ? (
+                  // Fills the card, so it settles back instead of sliding (that would show the card's edge).
+                  <Link
+                    key={`a-${s.id}`}
+                    to={s.href!}
+                    tabIndex={-1}
+                    className={`group absolute inset-0 transition-[opacity,transform] duration-500 ease-[cubic-bezier(.22,1,.36,1)] motion-reduce:transition-none ${i === active ? '' : 'pointer-events-none'}`}
+                    style={{ opacity: i === active ? 1 : 0, transform: `scale(${i === active ? 1 : 1.06})` }}
+                  >
+                    <FilmClip slug={s.film} play={i === active} />
+                    <PlayMark />
+                  </Link>
+                ) : (
+                  <img
+                    key={`a-${s.id}`}
+                    src={s.illustration}
+                    alt=""
+                    loading={i < 2 ? 'eager' : 'lazy'}
+                    className="absolute left-10 top-5 h-[360px] w-[440px] object-contain transition-[opacity,transform] duration-500 ease-[cubic-bezier(.22,1,.36,1)] motion-reduce:transition-none"
+                    style={{
+                      opacity: i === active ? 1 : 0,
+                      transform: `translateX(${i === active ? 0 : i > active ? 40 : -40}px)`,
+                    }}
+                  />
+                ),
+              )}
             </div>
             <div className="mt-6 h-[3px] overflow-hidden rounded-sm bg-ink/10">
               <div
@@ -166,9 +187,21 @@ export const Catalogue = () => {
                       : 'lg:rounded-none lg:border-b-line lg:bg-transparent lg:pl-0'
                   }`}
                 >
-                  <div className="flex h-[150px] items-center justify-center overflow-hidden rounded-[14px] bg-cream lg:hidden">
-                    <img data-float src={s.illustration} alt="" loading="lazy" className="h-full w-full object-contain" />
-                  </div>
+                  {s.film ? (
+                    <Link
+                      to={s.href!}
+                      tabIndex={-1}
+                      aria-hidden="true"
+                      className="relative block h-[150px] overflow-hidden rounded-[14px] lg:hidden"
+                    >
+                      <Picture src={s.illustration} alt="" loading="lazy" phone className="h-full w-full object-cover" />
+                      <PlayMark />
+                    </Link>
+                  ) : (
+                    <div className="flex h-[150px] items-center justify-center overflow-hidden rounded-[14px] bg-cream lg:hidden">
+                      <img data-float src={s.illustration} alt="" loading="lazy" className="h-full w-full object-contain" />
+                    </div>
+                  )}
                   <span aria-hidden="true" className="hidden pt-[3px] text-sm font-semibold text-forest lg:block">
                     {String(i + 1).padStart(2, '0')}
                   </span>
@@ -182,7 +215,7 @@ export const Catalogue = () => {
                         to={s.href}
                         className="mt-1 self-start border-b border-ink pb-[3px] text-[15px] font-medium leading-tight text-ink transition-colors hover:border-forest hover:text-forest focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink lg:mt-0"
                       >
-                        See how it works
+                        {s.linkLabel}
                       </Link>
                     )}
                   </div>

@@ -124,7 +124,12 @@ html:not(.sq-chat-live) #chat-application {
   right: 20px;
   bottom: var(--qa-bottom);
   z-index: 61;
+  display: flex;
+  flex-direction: column;
   width: 360px;
+  /* On a short screen the questions scroll and the rest stays put. */
+  max-height: calc(100vh - var(--qa-bottom) - 12px);
+  max-height: calc(100dvh - var(--qa-bottom) - 12px);
   background: #fff;
   border: 1px solid var(--color-line);
   border-radius: 24px;
@@ -134,6 +139,7 @@ html:not(.sq-chat-live) #chat-application {
   animation: qa-open 700ms var(--qa-spring) both;
 }
 .qa-head {
+  flex-shrink: 0;
   display: flex;
   align-items: center;
   gap: 12px;
@@ -152,7 +158,9 @@ html:not(.sq-chat-live) #chat-application {
 .qa-close { color: rgb(255 255 255 / 0.7); cursor: pointer; padding: 4px; border-radius: 999px; }
 .qa-close:hover { color: #fff; }
 
-.qa-body { display: flex; flex-direction: column; gap: 10px; padding: 20px 20px 8px; }
+.qa-view { display: flex; flex-direction: column; min-height: 0; }
+.qa-body { display: flex; flex-direction: column; gap: 10px; min-height: 0; padding: 20px 20px 8px; overflow-y: auto; }
+.qa-body > * { flex-shrink: 0; }
 .qa-intro { font-size: 15px; line-height: 1.45; color: var(--color-body); margin-bottom: 4px; animation: qa-in 450ms var(--ease-sq) 850ms both; }
 .qa-foot { animation: qa-in 450ms var(--ease-sq) 1550ms both; }
 .qa-chip {
@@ -178,7 +186,7 @@ html:not(.sq-chat-live) #chat-application {
 .qa-chip:hover { border-color: var(--color-mint); background: var(--color-surface-2); }
 .qa-chip:hover svg { transform: translateX(3px); }
 
-.qa-foot { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 12px 20px 20px; }
+.qa-foot { flex-shrink: 0; display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 12px 20px 20px; }
 .qa-message {
   display: flex; justify-content: center; align-items: center; gap: 10px;
   width: 100%;
@@ -218,6 +226,15 @@ html:not(.sq-chat-live) #chat-application {
     width: auto;
     animation: qa-sheet 300ms var(--ease-sq) both;
   }
+  .qa-body { overscroll-behavior: contain; }
+}
+
+/* A phone held sideways has no room to keep the foot in view as well, so
+   everything under the header scrolls. */
+@media (max-height: 480px) {
+  .qa-panel { overflow-y: auto; overscroll-behavior: contain; }
+  .qa-head { position: sticky; top: 0; z-index: 1; }
+  .qa-view { flex-shrink: 0; }
 }
 
 @keyframes qa-rise { from { opacity: 0; transform: translateY(12px); } }

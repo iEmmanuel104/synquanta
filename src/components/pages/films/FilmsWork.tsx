@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
-import { Play } from 'lucide-react';
 import { films, filmVideos, kindLabel, type Film } from '../../../constants/films';
 import { gsap, MQ, useGSAP } from '../../../motion/gsap';
 import { revealLines } from '../../../motion/reveal';
 import { Picture } from '../../ui/Picture';
+import { PlayMark } from './FilmClip';
 import type { OpenFilm } from './FilmPlayer';
 import { useLoop } from './useLoop';
 
@@ -59,12 +59,7 @@ const Tile = ({ film, onOpen, still, lead = false }: TileProps) => {
           />
         </span>
         <video ref={video} className="film-loop" muted loop playsInline preload="none" aria-hidden="true" tabIndex={-1} disablePictureInPicture />
-        <span
-          aria-hidden="true"
-          className="absolute bottom-3 left-3 flex h-11 w-11 items-center justify-center rounded-full bg-white text-ink transition-[background-color,transform] duration-300 ease-[var(--ease-sq)] group-hover:scale-110 group-hover:bg-cream lg:bottom-5 lg:left-5 lg:h-[52px] lg:w-[52px]"
-        >
-          <Play size={18} fill="currentColor" className="ml-0.5" />
-        </span>
+        <PlayMark />
       </button>
       <div className="mt-4 flex items-baseline justify-between gap-5 lg:mt-5">
         <h3 className="text-[20px] leading-[1.25] tracking-[-0.4px] text-white lg:text-2xl lg:tracking-[-0.6px]">{film.name}</h3>

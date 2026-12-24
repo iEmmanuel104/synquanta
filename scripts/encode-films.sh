@@ -5,7 +5,7 @@
 #   scripts/encode-films.sh [slug]     (STILLS=1 for the pictures only, STRIP=1 for the filmstrips only)
 #
 # Per film: <slug>.mp4 (1080p with sound, for the player),
-# <slug>-loop.mp4 (a few silent seconds for the tile), <slug>.jpg/.webp/.avif, and
+# <slug>-loop.mp4 (a few silent seconds for the tile; the-sketch-card.mp4 is one more cut), <slug>.jpg/.webp/.avif, and
 # <slug>-strip.webp (the player's timeline: two frames a second, 10 across and 8
 # down, so 40 seconds at most; FilmScreen.tsx counts on that layout).
 # Pictures go to public/films/, videos to film-videos/: run scripts/upload-films.sh after.
@@ -58,6 +58,18 @@ film price-tags tender-film-4/out/tender-launch-film-4.mp4 4.8 2.4 7
 film split-flap tender-film-3/out/tender-launch-film-3.mp4 13.4 9.5 8
 film watch joshuasol-watch/out/joshuasol-watch-1080p.mp4 17 7 8 crop=1536:864:384:0 # the film's own text would sit under the play button
 
+# The Sketch once more, 4:3 and smaller, for the service pictures on Home and Services
+# (FilmClip.tsx). It keeps to the right of the film's own words until they have faded,
+# then widens and follows the phone to the middle, so nothing is ever cut in half.
+card() { # source, start, seconds, name
+  local e='st(0\,clip((on/24-3.6)/1.1\,0\,1))*ld(0)*(3-2*ld(0))' # 0 to 1, eased
+  ffmpeg -v error -y -ss "$2" -i "$1" -t "$3" -an -vf "scale=3840:-2:flags=lanczos,pad=3840:2880:0:360,\
+zoompan=d=1:fps=24:s=720x540:z='3840/(2400+480*($e))':x='1440*(1-($e))+530*($e)':y='360+120*(1-($e))'" \
+    -c:v libx264 -preset veryslow -crf 28 -pix_fmt yuv420p -movflags +faststart "$VID/$4.mp4"
+}
+if [ -z "${STRIP:-}${STILLS:-}" ] && [ "${ONLY:-the-sketch}" = the-sketch ]; then
+  card "$FILMS/synquanta/founder-films/the-sketch/out/the-sketch-1080p.mp4" 13.6 6.8 the-sketch-card
+fi
 if [ -z "$ONLY${STRIP:-}" ]; then
   # The hero: 18 silent seconds of The Missing Room, starting on its poster frame.
   hero="$FILMS/404-astra/director/404-missing-room-1080p.mp4"

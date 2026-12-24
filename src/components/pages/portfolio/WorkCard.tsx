@@ -1,8 +1,10 @@
-import { useRef, type PointerEvent as ReactPointerEvent } from 'react';
+import { useRef, type MouseEvent, type PointerEvent as ReactPointerEvent } from 'react';
+import { Link } from 'react-router-dom';
 import { ArrowDown, ArrowUpRight } from 'lucide-react';
 import { gsap, prefersReducedMotion } from '../../../motion/gsap';
 import { Picture } from '../../ui/Picture';
 import type { PortfolioProject } from '../../../types';
+import { PlayMark } from '../films/FilmClip';
 
 /** Screens the page shows instead of the project's default capture. */
 const SCREEN_OVERRIDE: Record<string, string> = {
@@ -20,6 +22,7 @@ const SCREEN_H: Record<string, number> = {
   blkat: 380,
   busy2shop: 320,
   nevelline: 380,
+  'launch-films': 344,
 };
 
 interface WorkCardProps {
@@ -32,6 +35,7 @@ interface WorkCardProps {
  * screenshot through the captured page, with a slim progress bar; leaving
  * pauses it. The captures are single 1440x900 screens, so the scroll covers
  * only what overflows the frame; cards with no overflow zoom the photo instead.
+ * A project with a `page` (our films) shows a film still and links inside the site.
  */
 export const WorkCard = ({ project: p, featured = false }: WorkCardProps) => {
   const frame = useRef<HTMLDivElement>(null);
@@ -100,12 +104,14 @@ export const WorkCard = ({ project: p, featured = false }: WorkCardProps) => {
     >
       <Picture
         src={src}
-        alt={`${p.name} website: ${p.category}`}
+        alt={p.page ? '' : `${p.name} website: ${p.category}`}
         loading={featured ? 'eager' : 'lazy'}
+        phone={Boolean(p.page)}
         {...(featured && { fetchpriority: 'high' })}
         draggable={false}
         className="absolute left-0 top-0 h-auto min-h-full w-full select-none object-cover object-top will-change-transform"
       />
+      {p.page && <PlayMark className="bottom-4 left-4 h-11 w-11 lg:bottom-6 lg:left-6 lg:h-[52px] lg:w-[52px]" />}
       {/* Hover chrome: what the motion is doing, plus a progress bar. */}
       <div ref={chrome} aria-hidden="true" className="pf-chrome pointer-events-none absolute inset-0 invisible opacity-0">
         <span className="absolute left-5 top-5 inline-flex items-center gap-2 rounded-full bg-white/95 px-3.5 py-2 text-[13px] font-medium text-ink">
@@ -119,26 +125,30 @@ export const WorkCard = ({ project: p, featured = false }: WorkCardProps) => {
     </div>
   );
 
+  const width = featured ? 'lg:w-[800px] lg:shrink-0' : '';
+  // The text link under the card says the same, so this one is for pointers only.
+  const screenLink = {
+    tabIndex: -1,
+    'aria-hidden': true,
+    className: `block ${width}`,
+    onClick: (e: MouseEvent) => {
+      if (held.current) {
+        e.preventDefault();
+        held.current = false;
+      }
+    },
+    onContextMenu: (e: MouseEvent) => e.preventDefault(),
+  };
   const linkedScreen = p.url ? (
-    <a
-      href={p.url}
-      target="_blank"
-      rel="noopener noreferrer"
-      tabIndex={-1}
-      aria-hidden="true"
-      className={`block ${featured ? 'lg:w-[800px] lg:shrink-0' : ''}`}
-      onClick={(e) => {
-        if (held.current) {
-          e.preventDefault();
-          held.current = false;
-        }
-      }}
-      onContextMenu={(e) => e.preventDefault()}
-    >
+    <a href={p.url} target="_blank" rel="noopener noreferrer" {...screenLink}>
       {screen}
     </a>
+  ) : p.page ? (
+    <Link to={p.page.to} {...screenLink}>
+      {screen}
+    </Link>
   ) : (
-    <div className={featured ? 'lg:w-[800px] lg:shrink-0' : ''}>{screen}</div>
+    <div className={width}>{screen}</div>
   );
 
   const tags = p.tags?.length ? (
@@ -151,13 +161,19 @@ export const WorkCard = ({ project: p, featured = false }: WorkCardProps) => {
     </ul>
   ) : null;
 
-  const visit = p.url ? (
+  const visitCls =
+    'group/visit inline-flex items-center gap-0.5 self-start border-b border-ink pb-[3px] text-sm font-medium leading-[18px] text-ink transition-colors hover:border-sage hover:text-sage lg:text-[15px] lg:leading-[19px]';
+  const visit = p.page ? (
+    <Link to={p.page.to} className={visitCls}>
+      {p.page.label}
+    </Link>
+  ) : p.url ? (
     <a
       href={p.url}
       target="_blank"
       rel="noopener noreferrer"
       aria-label={`Visit ${p.name} live site (opens in a new tab)`}
-      className="group/visit inline-flex items-center gap-0.5 self-start border-b border-ink pb-[3px] text-sm font-medium leading-[18px] text-ink transition-colors hover:border-sage hover:text-sage lg:text-[15px] lg:leading-[19px]"
+      className={visitCls}
     >
       Visit live site
       <ArrowUpRight size={15} strokeWidth={2} className="transition-transform duration-200 group-hover/visit:-translate-y-0.5 group-hover/visit:translate-x-0.5" />

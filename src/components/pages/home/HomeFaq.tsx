@@ -4,16 +4,7 @@ import { faqs } from '../../../constants/faq';
 import { gsap, MQ, useGSAP } from '../../../motion/gsap';
 import { revealLines } from '../../../motion/reveal';
 
-// The design's wording for the first answer (one word differs from constants/faq.ts).
-const ITEMS = faqs.map((f, i) =>
-  i === 0
-    ? {
-        ...f,
-        a: "We're a product studio. We design and build web and mobile products for founders and teams, from the first sketch through to launch, and keep working on them once they're live.",
-      }
-    : f,
-);
-const COLUMNS = [ITEMS.slice(0, 5), ITEMS.slice(5)];
+const COLUMNS = [faqs.slice(0, 5), faqs.slice(5)];
 
 /**
  * FAQ: centred head, two columns of questions (one list on mobile).

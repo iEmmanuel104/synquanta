@@ -72,6 +72,7 @@ export function serviceListSchema(services: Service[]): Json {
         image: `${SITE}${s.illustration}`,
         provider: { '@id': ORG_ID },
         areaServed: 'Worldwide',
+        ...(s.href ? { url: `${SITE}${s.href}` } : {}),
       },
     })),
   };
@@ -139,7 +140,7 @@ export function creativeWorkListSchema(projects: PortfolioProject[]): Json {
         about: p.category,
         description: p.blurb,
         image: `${SITE}${p.image}`,
-        ...(p.url ? { url: p.url } : {}),
+        ...(p.url ? { url: p.url } : p.page ? { url: `${SITE}${p.page.to}` } : {}),
         ...(p.tags ? { keywords: p.tags.join(', ') } : {}),
         creator: { '@id': ORG_ID },
       },

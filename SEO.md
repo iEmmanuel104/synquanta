@@ -9,7 +9,7 @@ What's automated in the codebase, and the few manual steps that live in external
 - **Per-page meta** — `src/components/Seo.tsx` (react-helmet-async): unique `<title>`, description, canonical, OG/Twitter per route. The static `og:`/`twitter:` block + Organization/WebSite graph in `index.html` are the homepage social-card + entity fallback for non-JS scrapers.
 - **Structured data (JSON-LD):**
   - Static in `index.html`: **Organization** (with `contactPoint`, `sameAs` ready/empty) + **WebSite**.
-  - Per-page via `src/lib/structuredData.ts` → `<Seo jsonLd={…}/>`: **BreadcrumbList** on every inner page; **FAQPage** (/faq, /hvac), **Service ItemList** (/services), **CreativeWork ItemList** (/portfolio), **Service + Offer** (/hvac).
+  - Per-page via `src/lib/structuredData.ts` → `<Seo jsonLd={…}/>`: **BreadcrumbList** on every inner page; **FAQPage** (/faq, /hvac), **Service ItemList** (/services), **CreativeWork ItemList** (/portfolio), **Service + Offer** (/launch-films, /hvac).
 - **Real 404** — `src/pages/NotFoundPage.tsx` with `noindex,follow` (replaced the old soft-404 redirect to `/`).
 - **PWA manifest** — `public/site.webmanifest`, linked in `index.html`.
 - **Analytics** — PostHog, cookieless (no consent banner), SPA `$pageview` per route.

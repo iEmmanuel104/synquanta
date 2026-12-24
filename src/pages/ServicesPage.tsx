@@ -52,7 +52,7 @@ export const ServicesPage = () => {
       <Seo
         path="/services"
         title="Services | SynQuanta Technologies"
-        description="Web and mobile products, custom ERP systems, AI integrations and AI agents, blockchain, custom software and system architecture. SynQuanta researches before it builds, and takes products from first sketch through to launch."
+        description="Web and mobile products, custom ERP systems, AI integrations and AI agents, blockchain, custom software, system architecture and launch films. SynQuanta researches before it builds, and takes products from first sketch through to launch."
         jsonLd={[
           breadcrumb([
             { name: 'Home', path: '/' },

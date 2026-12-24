@@ -26,6 +26,7 @@ const QUESTIONS = [
   { label: 'How much does it cost?', message: 'How much does it cost?' },
   { label: 'How long does it take?', message: 'How long does a project take?' },
   { label: 'Do you build mobile apps?', message: 'Do you build mobile apps?' },
+  { label: 'Do you make launch films?', message: 'Do you make launch films?' },
   { label: 'I only have an idea', message: 'I only have an idea. Can you help me build it?' },
 ];
 
@@ -225,7 +226,7 @@ export function QuickAnswers() {
       {open && <button className="qa-scrim" aria-label="Close" onClick={close} tabIndex={-1} />}
 
       {open && (
-        <div className="qa-panel" role="dialog" aria-label="Chat with SynQuanta" ref={panelRef}>
+        <div className="qa-panel" role="dialog" aria-label="Chat with SynQuanta" ref={panelRef} data-lenis-prevent>
           <div className="qa-head">
             <Avatar size={40} />
             <div className="qa-head-text">

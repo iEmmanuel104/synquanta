@@ -7,6 +7,10 @@ export interface Service {
   description: string;
   /** Optional deeper page for this service, e.g. /erp. */
   href?: string;
+  /** What the link to that page says. */
+  linkLabel?: string;
+  /** Shown as a film, not a drawing: a slug from constants/films.ts. */
+  film?: string;
 }
 
 export interface Value {
@@ -36,6 +40,8 @@ export interface PortfolioProject {
   image: string;
   /** The live product. Opens in a new tab. Omit when there is nothing live worth sending people to. */
   url?: string;
+  /** A page of this site to link to instead of a live product. */
+  page?: { to: string; label: string };
   /** The client's own logo, shown in the home-page RecentWork strip. */
   logo: string;
   blurb: string;

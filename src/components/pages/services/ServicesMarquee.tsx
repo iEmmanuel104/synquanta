@@ -2,11 +2,15 @@ import { Fragment, useRef } from 'react';
 import { gsap, MQ, ScrollTrigger, useGSAP } from '../../../motion/gsap';
 import { services } from '../../../constants';
 
-const Row = () => (
+const COUNT = services.length;
+/** Solid and faded take turns, so an odd number of names needs two rows before the pattern repeats. */
+const LOOP_ROWS = COUNT % 2 ? 2 : 1;
+
+const Row = ({ start }: { start: number }) => (
   <>
     {services.map((s, i) => (
       <Fragment key={s.id}>
-        <span className={`shrink-0 whitespace-nowrap ${i % 2 === 0 ? 'text-ink' : 'text-[#1B433238]'}`}>{s.title}</span>
+        <span className={`shrink-0 whitespace-nowrap ${(start + i) % 2 === 0 ? 'text-ink' : 'text-[#1B433238]'}`}>{s.title}</span>
         <span className="size-2.5 shrink-0 rounded-full bg-sage-bright lg:size-3.5" />
       </Fragment>
     ))}
@@ -14,7 +18,7 @@ const Row = () => (
 );
 
 /**
- * The eight service names in a sideways loop (~40s desktop, ~50s mobile),
+ * The service names in a sideways loop (5s a name on desktop, 6.25s on mobile),
  * alternating solid and faded. Scroll velocity speeds it up and scrolling up
  * flips its direction; hovering pauses it. Reduced motion: a static row.
  * Decorative (the catalogue below lists the same services), so aria-hidden.
@@ -30,9 +34,10 @@ export const ServicesMarquee = () => {
         const { motion, desktop } = ctx.conditions as { motion: boolean; desktop: boolean };
         if (!motion) return;
         const el = track.current!;
-        const loopSeconds = desktop ? 40 : 50;
-        // One loop period: distance from the first copy to the second.
-        const period = () => (el.children[services.length * 2] as HTMLElement).offsetLeft;
+        const names = COUNT * LOOP_ROWS;
+        const loopSeconds = names * (desktop ? 5 : 6.25);
+        // One loop period: from the first name to where the pattern starts again (a name and a dot each).
+        const period = () => (el.children[names * 2] as HTMLElement).offsetLeft;
         let half = period();
         let x = 0;
         let dir = 1;
@@ -89,8 +94,9 @@ export const ServicesMarquee = () => {
         ref={track}
         className="relative -ml-[60px] flex shrink-0 items-center gap-5 text-[30px] leading-[1.3] tracking-[-1.2px] will-change-transform lg:-ml-[180px] lg:gap-10 lg:text-[56px] lg:tracking-[-2.4px]"
       >
-        <Row />
-        <Row />
+        {Array.from({ length: LOOP_ROWS + 1 }, (_, r) => (
+          <Row key={r} start={r * COUNT} />
+        ))}
       </div>
     </div>
   );

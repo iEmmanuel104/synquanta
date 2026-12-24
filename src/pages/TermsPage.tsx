@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import { Seo } from '../components/Seo';
 import { breadcrumb } from '../lib/structuredData';
 import { LegalTemplate, type LegalSection, type SummarySentence } from '../components/pages/legal/LegalTemplate';
@@ -63,11 +64,12 @@ const SECTIONS: LegalSection[] = [
           Descriptions of what we do, the work in our portfolio and any figures mentioned
           on this site are provided for information. They are{' '}
           <strong>not a quote and not a binding offer</strong>. Every project is scoped
-          and priced individually, in writing, before any work begins.
+          and priced individually, in writing, before any work begins, except{' '}
+          <Link to="/launch-films">launch films</Link>, which have set prices.
         </p>
         <p>
-          The one exception is the festive offer in section 10, on the terms set out
-          there.
+          The one offer on this site is the festive offer in section 10, on the terms
+          set out there.
         </p>
         <p>
           Nothing on this site is legal, financial or professional advice for your
@@ -224,8 +226,8 @@ export const TermsPage = () => {
         title="Terms of Use"
         sub="The terms for using this website. Project work is contracted separately."
         summary={SUMMARY}
-        lastUpdated="23 December 2026"
-        lastUpdatedIso="2026-12-23"
+        lastUpdated="25 December 2026"
+        lastUpdatedIso="2026-12-25"
         sections={SECTIONS}
       />
     </>
