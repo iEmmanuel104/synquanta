@@ -20,6 +20,7 @@ const SERVICES = [
   { label: 'AI Systems', to: '/services#ai-systems' },
   { label: 'Mobile Application', to: '/services#mobile-development' },
   { label: 'AI Integrations', to: '/services#ai-integrations' },
+  { label: 'Launch Films', to: '/launch-films' },
 ];
 
 const HALO = 'radial-gradient(closest-side, rgba(82,183,136,0.35) 55%, rgba(82,183,136,0) 100%)';

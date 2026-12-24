@@ -20,8 +20,8 @@ const SEEN_KEY = 'sq-offer-seen';
 /** localStorage: they chose "Request a quote" in it. */
 const CLAIMED_KEY = 'sq-offer-claimed';
 
-/** Pages the popup stays off: the form it leads to, the ERP landing page and the legal pages. */
-const QUIET_PAGES = /^\/(contact|erp|terms|privacy)\b/;
+/** Pages the popup stays off: the form it leads to, the ERP and launch films landing pages and the legal pages. */
+const QUIET_PAGES = /^\/(contact|erp|launch-films|terms|privacy)\b/;
 const VISIT_MS = 30 * 60 * 1000;
 
 // Blocked storage reads as '' (not null), so the popup never shows to someone

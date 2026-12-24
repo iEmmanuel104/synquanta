@@ -21,6 +21,7 @@ import { AboutPage } from './pages/AboutPage';
 import { FaqPage } from './pages/FaqPage';
 import { ContactPage } from './pages/ContactPage';
 import { ErpPage } from './pages/ErpPage';
+import { LaunchFilmsPage } from './pages/LaunchFilmsPage';
 // HIDDEN 2026-08-07 — kept, not deleted. See the commented /hvac route below.
 // import { HvacPage } from './pages/HvacPage';
 import { TermsPage } from './pages/TermsPage';
@@ -63,6 +64,7 @@ const INTENT_ROUTES: Record<string, string> = {
   '/services': 'Services',
   '/portfolio': 'Portfolio',
   '/erp': 'ERP',
+  '/launch-films': 'Launch films',
 };
 
 /**
@@ -121,6 +123,7 @@ function App() {
             <Route path="/faq" element={<FaqPage />} />
             <Route path="/contact" element={<ContactPage />} />
             <Route path="/erp" element={<ErpPage />} />
+            <Route path="/launch-films" element={<LaunchFilmsPage />} />
             {/* HIDDEN 2026-08-07 — the AI Receptionist is not shown anywhere
                 on the site until the product is finished end to end. Commented
                 out rather than deleted: HvacPage.tsx, constants/hvac.ts and

@@ -146,3 +146,25 @@ export function creativeWorkListSchema(projects: PortfolioProject[]): Json {
     })),
   };
 }
+
+/** The launch film service on /launch-films, with its flat prices (constants/films.ts). */
+export function filmServiceSchema(offers: { name: string; usd: number; text: string }[]): Json {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'Service',
+    '@id': `${SITE}/launch-films#service`,
+    name: 'Launch films for founders',
+    serviceType: 'Product launch video production',
+    description: 'A film of about 30 seconds for a product launch, with music and sound, in landscape and vertical.',
+    provider: { '@id': ORG_ID },
+    areaServed: 'Worldwide',
+    offers: offers.map((o) => ({
+      '@type': 'Offer',
+      name: o.name,
+      description: o.text,
+      price: String(o.usd),
+      priceCurrency: 'USD',
+      url: `${SITE}/launch-films`,
+    })),
+  };
+}

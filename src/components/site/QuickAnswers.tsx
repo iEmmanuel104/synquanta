@@ -54,6 +54,7 @@ const TEASERS: Record<string, string> = {
   '/about': 'Questions about working with us?',
   '/faq': "Can't find your answer? Ask us",
   '/erp': 'Questions about an ERP build?',
+  '/launch-films': 'Questions about your film?',
 };
 const teaserFor = (path: string) => TEASERS[path] ?? TEASERS['/'];
 
@@ -104,7 +105,8 @@ export function QuickAnswers() {
     if (local?.getItem(WELCOMED_KEY) || isChatLive()) return;
     const t = window.setTimeout(() => {
       const path = window.location.pathname;
-      if (path === '/contact' || offerDue(path) || offerJustSeen()) return;
+      // Nor on the launch films page, where it would open over the film.
+      if (path === '/contact' || path === '/launch-films' || offerDue(path) || offerJustSeen()) return;
       local?.setItem(WELCOMED_KEY, '1');
       if (window.matchMedia('(min-width: 640px)').matches) {
         setOpen(true);

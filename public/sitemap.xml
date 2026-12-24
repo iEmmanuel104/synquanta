@@ -32,6 +32,10 @@
     <loc>https://www.synquanta.com/erp</loc>
     <lastmod>2026-11-13</lastmod>
   </url>
+  <url>
+    <loc>https://www.synquanta.com/launch-films</loc>
+    <lastmod>2026-12-24</lastmod>
+  </url>
   <!-- HIDDEN 2026-08-07 — the AI Receptionist is not public until the product
        is finished end to end. Restore this entry when the /hvac route in
        src/App.tsx is uncommented.

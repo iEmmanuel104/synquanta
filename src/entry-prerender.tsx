@@ -44,6 +44,7 @@ const ROUTES = [
   '/faq',
   '/contact',
   '/erp',
+  '/launch-films',
   // '/hvac',  ← hidden until the AI Receptionist ships; see App.tsx
   '/terms',
   '/privacy',

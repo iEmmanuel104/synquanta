@@ -18,6 +18,7 @@ const urlList = [
   '/faq',
   '/contact',
   '/erp',
+  '/launch-films',
   // '/hvac',  ← hidden until the AI Receptionist ships
   '/terms',
   '/privacy',
