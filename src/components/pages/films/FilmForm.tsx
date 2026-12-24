@@ -147,10 +147,11 @@ export const FilmForm = ({ choice, setChoice }: { choice: FilmChoice; setChoice:
               <span data-sent-row aria-hidden="true" className="flex h-14 w-14 items-center justify-center rounded-full bg-cream text-ink">
                 <Check size={26} />
               </span>
-              <h3 data-sent-row className="text-[28px] leading-[1.1] tracking-[-1.2px] text-ink lg:text-[36px]">
+              {/* ph-no-capture: their name and email stay out of PostHog's visit recordings. */}
+              <h3 data-sent-row className="ph-no-capture text-[28px] leading-[1.1] tracking-[-1.2px] text-ink lg:text-[36px]">
                 Got it, {form.name.trim().split(' ')[0]}.
               </h3>
-              <p data-sent-row className="max-w-[480px] break-words text-[17px] leading-[1.5] text-body">
+              <p data-sent-row className="ph-no-capture max-w-[480px] break-words text-[17px] leading-[1.5] text-body">
                 We’ll look at your product and reply to <span className="font-medium text-ink">{form.email.trim()}</span> within one
                 working day.
               </p>
