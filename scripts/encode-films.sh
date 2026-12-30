@@ -57,6 +57,7 @@ film the-sketch synquanta/founder-films/the-sketch/out/the-sketch-1080p.mp4 18 1
 film price-tags tender-film-4/out/tender-launch-film-4.mp4 4.8 2.4 7
 film split-flap tender-film-3/out/tender-launch-film-3.mp4 13.4 9.5 8
 film watch joshuasol-watch/out/joshuasol-watch-1080p.mp4 17 7 8 crop=1536:864:384:0 # the film's own text would sit under the play button
+film solenne solenne-render/pkg/SOLENNE-Render-Package/delivery/SOLENNE-UNCONTAINABLE-1080p60.mp4 20.3 2.1 7 # client work, shown with their yes; poster is the impact, which has no title
 
 # The Sketch once more, 4:3 and smaller, for the service pictures on Home and Services
 # (FilmClip.tsx). It keeps to the right of the film's own words until they have faded,

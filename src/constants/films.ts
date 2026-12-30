@@ -5,8 +5,9 @@ import type { FaqItem } from '../types';
  * questions. The pictures are in public/films/ and the videos on Cloudflare R2;
  * scripts/encode-films.sh makes both.
  *
- * These are films for our own products, and the page says so. Don't add client
- * work here without the client's yes, or a film that follows someone else's.
+ * Six are films for our own products. The last, for solenne, is client work shown
+ * with the client's yes, and the page says which is which. Don't add client work
+ * here without the client's yes, or a film that follows someone else's.
  */
 
 /** Where the videos are (scripts/upload-films.sh). The host is also in the CSP, security-headers.json. */
@@ -69,6 +70,14 @@ export const films: Film[] = [
     line: 'It comes apart, runs and closes again. The watch only exists in the film.',
     kind: '3d',
     seconds: 24,
+  },
+  {
+    // Client work, shown with their yes. Last, so it is the wide tile that closes the grid.
+    slug: 'solenne',
+    name: 'Uncontainable, for solenne',
+    line: 'For a client: a sparkling drink in three flavours, with fruit, ice and splashes that behave like the real thing.',
+    kind: '3d',
+    seconds: 30,
   },
 ];
 

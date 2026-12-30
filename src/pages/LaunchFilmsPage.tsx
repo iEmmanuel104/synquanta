@@ -40,7 +40,7 @@ export const LaunchFilmsPage = () => {
       <Seo
         path="/launch-films"
         title="Launch Films for Founders, From $1,250 | SynQuanta"
-        description="A 30-second launch film for your product, with music and sound. Designed films from $1,250 in 5 days, 3D films from $2,500. Watch six we made."
+        description="A 30-second launch film for your product, with music and sound. Designed films from $1,250 in 5 days, 3D films from $2,500. Watch seven we made."
         image="/films/share.jpg"
         jsonLd={[
           breadcrumb([

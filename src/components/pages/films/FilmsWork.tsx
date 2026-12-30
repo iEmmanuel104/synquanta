@@ -13,13 +13,15 @@ interface TileProps {
   still: boolean;
   /** The wide one at the top: it plays while it is on screen, without a pointer. */
   lead?: boolean;
+  /** Spans both columns: the lead, and the last tile when it would sit alone in its row. */
+  wide?: boolean;
 }
 
 /**
  * One film. With a mouse its loop plays under the pointer; on touch screens,
  * where nothing hovers, the tile crossing the middle of the screen plays.
  */
-const Tile = ({ film, onOpen, still, lead = false }: TileProps) => {
+const Tile = ({ film, onOpen, still, lead = false, wide = lead }: TileProps) => {
   const tile = useRef<HTMLButtonElement>(null);
   const video = useRef<HTMLVideoElement>(null);
   const [over, setOver] = useState(false);
@@ -34,7 +36,7 @@ const Tile = ({ film, onOpen, still, lead = false }: TileProps) => {
   }, [lead]);
 
   return (
-    <li className={lead ? 'lg:col-span-2' : ''}>
+    <li className={wide ? 'lg:col-span-2' : ''}>
       <button
         ref={tile}
         type="button"
@@ -72,7 +74,7 @@ const Tile = ({ film, onOpen, still, lead = false }: TileProps) => {
   );
 };
 
-/** The other five films, on the dark ground the hero film runs into. */
+/** The other six films, on the dark ground the hero film runs into. */
 export const FilmsWork = ({ onOpen, still }: { onOpen: OpenFilm; still: boolean }) => {
   const root = useRef<HTMLElement>(null);
 
@@ -102,15 +104,22 @@ export const FilmsWork = ({ onOpen, still }: { onOpen: OpenFilm; still: boolean 
             id="films-work-title"
             className="text-balance max-w-[720px] text-[36px] leading-[1.06] tracking-[-1.7px] text-white lg:text-[64px] lg:leading-[1.02] lg:tracking-[-3.2px]"
           >
-            Six films, all for things we made ourselves.
+            Seven films: six for things we made ourselves, one for a client.
           </h2>
           <p className="max-w-[360px] text-[17px] leading-[1.5] text-on-night lg:pb-2 lg:text-[19px]">
-            The Missing Room is the one at the top. Here are the other five, and each one plays with sound.
+            The Missing Room is the one at the top. Here are the other six, and each one plays with sound.
           </p>
         </div>
         <ul className="mt-10 grid grid-cols-1 gap-x-8 gap-y-12 lg:mt-16 lg:grid-cols-2 lg:gap-y-16">
-          {films.slice(1).map((f, i) => (
-            <Tile key={f.slug} film={f} lead={i === 0} still={still} onOpen={(from) => onOpen(i + 1, from)} />
+          {films.slice(1).map((f, i, grid) => (
+            <Tile
+              key={f.slug}
+              film={f}
+              lead={i === 0}
+              wide={i === 0 || (i === grid.length - 1 && grid.length % 2 === 0)}
+              still={still}
+              onOpen={(from) => onOpen(i + 1, from)}
+            />
           ))}
         </ul>
       </div>

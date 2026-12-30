@@ -16,7 +16,7 @@ export const faqs: FaqItem[] = [
   },
   {
     q: 'Do you make launch films?',
-    a: `Yes: 30-second films that show what a product does, with music and sound, in landscape and vertical. A designed film is ${filmFacts.designed} and ready in ${filmFacts.days} days. A 3D film is ${filmFacts.threeD}, and you get its delivery date in writing before you pay. Watch six of ours on the Launch films page.`,
+    a: `Yes: 30-second films that show what a product does, with music and sound, in landscape and vertical. A designed film is ${filmFacts.designed} and ready in ${filmFacts.days} days. A 3D film is ${filmFacts.threeD}, and you get its delivery date in writing before you pay. Watch seven of ours on the Launch films page.`,
   },
   {
     q: 'Can you help a startup that only has an idea?',

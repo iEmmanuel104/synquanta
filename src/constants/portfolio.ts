@@ -13,7 +13,7 @@ export const portfolioTypes: { id: PortfolioType; label: string }[] = [
  * 1440×900 and stored under /public/screens. `url` links to the live product
  * and opens in a new tab; leave it out when the product is no longer live
  * (Nevelline's domain stopped resolving, so it has none). The last entry is our
- * own films, not client work, and says so.
+ * launch films: six for our own products and one for a client, and it says so.
  */
 export const portfolioProjects: PortfolioProject[] = [
   {
@@ -127,11 +127,11 @@ export const portfolioProjects: PortfolioProject[] = [
     slug: 'launch-films',
     logo: '/brand-kit/png/app-icon-180.png',
     name: 'Launch Films',
-    category: 'Film · Our own products',
+    category: 'Film · Our products and a client’s',
     types: [],
     image: '/films/missing-room.jpg',
     page: { to: '/launch-films', label: 'Watch the films' },
-    blurb: 'Six 30-second films for things we made ourselves, designed and in 3D. We can make one for yours.',
+    blurb: 'Seven 30-second films, designed and in 3D: six for things we made ourselves and one for a drinks client. We can make one for yours.',
     tags: ['Film', '3D'],
   },
 ];
